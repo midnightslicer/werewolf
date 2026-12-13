@@ -15,15 +15,23 @@ class GamesController < GmController
   def new
     @game = current_user.games.new(flavor: current_user.games.order(:created_at).last&.flavor || "werewolf",
                                    name: default_name)
+    @previous = current_user.games.latest_with_players
   end
 
   def create
     @game = current_user.games.new(game_params)
+    # "Same people as last time": the GM's own game, or nobody.
+    @previous = current_user.games.find_by(id: params[:bring_players_from].presence)
 
-    if @game.save
+    saved = Game.transaction do
+      @game.save && (@previous.nil? || @game.seat_players_from!(@previous) || true)
+    end
+    if saved
       @game.broadcast_tv
+      @previous&.send_phones_along
       redirect_to @game, notice: t("flash.games.created", name: @game.name)
     else
+      @previous = current_user.games.latest_with_players
       render :new, status: :unprocessable_content
     end
   end

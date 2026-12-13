@@ -5,8 +5,30 @@ class Player < ApplicationRecord
   include SmallPhoto
 
   # A face for the TV and the GM's screens, added from the player's own
-  # phone when they join (or by the GM). Shrunk in the browser.
+  # phone when they join (or by the GM). Shrunk in the browser. Players have
+  # no account, so their photos don't stay: hidden PHOTO_LIFETIME after the
+  # upload, and deleted by PlayerPhotoSweepJob. A rematch shares the same
+  # upload, so it doesn't extend the clock.
   small_photo :photo
+  PHOTO_LIFETIME = 24.hours
+
+  # small_photo defines photo_saved? on this class, so wrap it by name.
+  alias_method :photo_stored?, :photo_saved?
+  def photo_saved?
+    photo_stored? && photo.blob.created_at > PHOTO_LIFETIME.ago
+  end
+
+  # Deletes every player photo uploaded more than PHOTO_LIFETIME ago, with
+  # every seat that shares it.
+  def self.purge_expired_photos!(now: Time.current)
+    ActiveStorage::Blob.joins(:attachments)
+      .where(active_storage_attachments: { record_type: "Player", name: "photo" })
+      .where(active_storage_blobs: { created_at: ...(now - PHOTO_LIFETIME) })
+      .distinct.find_each do |blob|
+        ActiveStorage::Attachment.where(blob_id: blob.id).delete_all
+        blob.purge
+      end
+  end
 
   belongs_to :game
 

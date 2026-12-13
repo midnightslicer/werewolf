@@ -15,8 +15,8 @@
     <%= theme_tokens_tag(@user) %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
-  <%# The TV: no nav, no tab bar, never scrolls (tv_fit_controller.js
-      shrinks the roster until the page fits the screen). %>
+  <%# The TV: no nav, no tab bar, never scrolls. It fills the screen, and
+      tv_fit_controller.js splits the roster into the biggest tiles that fit. %>
   <body class="tv-body">
     <main class="tv-page" data-controller="tv-fit resync">
       <%= yield %>

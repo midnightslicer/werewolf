@@ -17,12 +17,10 @@ class RematchesController < GmController
         role_reveal: original.role_reveal,
         flavor: original.flavor
       )
-      original.players.order(:seat_number).each_with_index do |player, i|
-        copy = new_game.players.create!(name: player.name, seat_number: i + 1, claim_digest: player.claim_digest)
-        copy.photo.attach(player.photo.blob) if player.photo_saved?
-      end
+      new_game.seat_players_from!(original)
     end
     new_game.broadcast_tv
+    original.send_phones_along
 
     redirect_to new_game, notice: t("flash.rematches.created")
   end

@@ -122,7 +122,11 @@ class OneRuleTest < ActionDispatch::IntegrationTest
 
       me = game.players.find_by!(name: name)
       shown = card.css(".role-card-name").map { |node| node.text.strip }
-      assert_equal [ me.role_name ].compact, shown, "#{name}'s phone shows their own role, and no other"
+      # Nothing until night 1 (the GM can still re-deal or swap), then
+      # only their own role.
+      expected = game.setup? ? [] : [ me.role_name ].compact
+      assert_equal expected, shown, "#{name}'s phone shows their own role (once the game starts), and no other"
+      assert_no_match(/\b#{me.role_name}\b/, text, "#{name}'s phone named their role during setup") if game.setup? && me.role_name
     end
   end
 

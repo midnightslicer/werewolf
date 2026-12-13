@@ -45,6 +45,12 @@ class PlaysController < ApplicationController
   end
 
   def show
+    # The game's over and the GM brought this phone's seat into a new game
+    # (a rematch, or "bring the people" on a new game): go there.
+    if @game.completed? && (next_game = next_game_for_phone)
+      redirect_to play_path(next_game.join_code)
+      return
+    end
     return if @me
 
     @open_seats = @game.players.where(claim_digest: nil).with_attached_photo
@@ -148,6 +154,16 @@ class PlaysController < ApplicationController
 
   def device_digest
     @device_digest ||= Player.digest_device(device_token)
+  end
+
+  # This GM's newer, unfinished game in which this phone holds a seat.
+  def next_game_for_phone
+    token = cookies.signed[DEVICE_COOKIE]
+    return if token.blank?
+
+    @game.user.games.unfinished.where(created_at: @game.created_at..).where.not(id: @game.id)
+      .joins(:players).where(players: { claim_digest: Player.digest_device(token) })
+      .order(created_at: :desc).first
   end
 
   # The newest unfinished game this phone holds a seat in.

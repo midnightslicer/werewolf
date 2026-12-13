@@ -8,6 +8,10 @@
     <p class="meta-line"><%= phase_chip(@game) %>
       <span><%= t("games.flavor_names.#{@game.flavor}") %></span>
       <% unless @game.setup? || @game.completed? %><span>· <%= t(".day", day: @game.day_number) %></span><% end %>
+      <%# Always in view, so someone can join (or a phone get back in) mid-game. %>
+      <% unless @game.completed? %>
+        <span class="join-code-chip" title="<%= t(".join_hint", address: play_address) %>"><%= icon(:smartphone) %><%= t(".code") %> <strong class="join-code"><%= @game.join_code %></strong></span>
+      <% end %>
     </p>
   </div>
   <div class="header-actions">
@@ -22,8 +26,13 @@
 
 <% unless @game.setup? %>
   <% unless @game.completed? %>
-    <%= render "games/roster", game: @game %>
-    <%= render "games/gm_tools", game: @game %>
+    <%# Below the step forward: the table to look things up in and fix,
+        set well apart so the big button above is plainly the next step. %>
+    <div class="table-section">
+      <h2 class="table-section-heading"><%= icon(:sliders) %><%= t("games.roster.section_heading") %></h2>
+      <%= render "games/roster", game: @game %>
+      <%= render "games/gm_tools", game: @game %>
+    </div>
   <% end %>
   <%= render "games/event_log", game: @game %>
 <% end %>

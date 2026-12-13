@@ -57,6 +57,25 @@ class GameEngineTest < ActiveSupport::TestCase
     assert game.game_events.public_events.exists?(event_type: "player_saved")
   end
 
+  test "a save is the GM's to announce: the public news reads like a quiet night" do
+    game = build_game("mafia", "doctor", "townsperson", "townsperson", "townsperson")
+    target = player(game, "townsperson")
+
+    resolve_night!(game, "mafia" => target.id.to_s, "doctor" => target.id.to_s)
+
+    public_news = game.game_events.public_events.where(day_number: 1, phase: "night").map(&:description)
+    assert_includes public_news, game.t("events.quiet_night")
+    assert public_news.none? { |text| text.include?(target.name) || text =~ /lucky|protect|saved/i }, public_news.inspect
+
+    saved = game.game_events.where(event_type: "saved")
+    assert_equal [ false ], saved.map(&:public)
+    assert_equal [ game.t("events.saved_private", name: target.name) ], saved.map(&:description)
+
+    # Undoing the night takes the private note with it.
+    PhaseReopener.new(game).reopen!
+    assert_not game.game_events.exists?(event_type: "saved")
+  end
+
   test "doctors act independently: each protects their own target" do
     game = build_game("mafia", "doctor", "doctor", "townsperson", "townsperson", "townsperson")
     doc1, doc2 = game.players.where(role_key: "doctor").to_a

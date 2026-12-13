@@ -1601,10 +1601,22 @@ form[aria-busy="true"] .btn {
 .phase-intro .page-intro { margin: 0.25rem 0 0; }
 .empty-hint { color: var(--text-muted); margin: 0.5rem 0; }
 .form-card + section, .form-card + details { margin-top: 1rem; }
-.secret-note { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--surface-sunken); color: var(--text-muted); font-size: 0.9375rem; }
-.secret-note p { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0; }
-.secret-note p + p { margin-top: 0.5rem; }
-.secret-note .icon { flex: none; margin-top: 0.15em; }
+/* Dawn: what only the GM should know, one note per row. The icon sits on
+   the first line and the text wraps under itself. */
+.gm-notes { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--surface-sunken); font-size: 0.9375rem; }
+.gm-notes-label { display: flex; align-items: center; gap: 0.375rem; margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.gm-notes-label .icon { width: 0.875rem; height: 0.875rem; }
+.gm-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.gm-note { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.5rem; align-items: start; color: var(--text); }
+.gm-note .icon { width: 1.125rem; height: 1.125rem; margin-top: 0.15em; color: var(--text-muted); }
+.gm-note.is-save .icon { color: var(--accent); }
+
+/* In play, the table sits well below the phase's big step, under its own
+   heading, so that step reads as the way forward and the table as
+   reference. */
+.table-section { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.table-section-heading { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.table-section-heading .icon { width: 1rem; height: 1rem; }
 
 /* The big main step at the foot of a phase (Morning comes, Count the
    votes): on a phone it sticks to the bottom, above the tab bar, so the
@@ -1628,6 +1640,11 @@ form[aria-busy="true"] .btn {
 /* ---------- Games list ---------- */
 .tv-banner code, .join-banner code { font-size: 1em; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
 .join-code { letter-spacing: 0.12em; font-size: 1.125em; }
+/* The game's code in the GM's header, all game long. */
+.meta-line .join-code-chip {
+  padding: 0.125rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text);
+}
+.join-code-chip .join-code { font-size: 1em; }
 .game-card .meta-line { flex-wrap: wrap; }
 
 /* ---------- New game: Werewolf or Mafia ---------- */
@@ -1798,30 +1815,63 @@ form[aria-busy="true"] .btn {
 .target-tile:active { transform: scale(0.96); }
 .target-tile:has(input:checked) { border-color: var(--team, var(--accent)); background: var(--team-bg, var(--accent-soft)); }
 .target-tile:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.target-name { font-size: 0.875rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.target-name { font-size: 0.875rem; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
+.target-self { display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-muted); }
 .target-none .person-avatar { background: var(--surface-sunken); color: var(--text-muted); }
 .target-none:has(input:checked) { border-color: var(--border-strong); background: var(--surface-sunken); }
+/* A role nobody wakes for tonight. Two looks, so the GM can tell at a
+   glance: "call it anyway" reads like a role to call (solid card, team
+   edge); "skip this one" is faded and dashed. */
 .night-note {
-  display: grid; gap: 0.375rem; padding: 0.75rem 1rem;
-  border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-muted); font-size: 0.9375rem;
+  display: grid; gap: 0.5rem; padding: 0.875rem 1rem;
+  border-radius: var(--radius-lg); font-size: 0.9375rem;
 }
-.night-note-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
-.night-note-line strong { font-weight: 600; color: var(--text); }
+.night-note.is-call { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--team); color: var(--text); }
+.night-note.is-skip { border: 1px dashed var(--border-strong); color: var(--text-muted); opacity: 0.7; padding-block: 0.625rem; }
+.night-note.is-skip .night-role { color: var(--text-muted); text-decoration: line-through; }
+.night-note-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.night-note-chip .icon { width: 0.875rem; height: 0.875rem; }
+.night-note-line { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr); gap: 0.375rem; align-items: start; }
+.night-note-line > .icon { width: 1rem; height: 1rem; margin-top: 0.15em; }
+.night-note-line:not(:has(> .icon)) { display: block; }
 
 /* ---------- Dawn ---------- */
 .announcement { display: flex; gap: 0.625rem; align-items: flex-start; font-size: 1.125rem; margin: 0.5rem 0; }
 .announcement .icon { flex: none; color: var(--accent); margin-top: 0.2em; }
 
 /* ---------- The vote ---------- */
-.ballot-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.ballot-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+/* The voter, then their vote as a big button. Side by side when there's
+   room; the open grid of faces always takes the whole row. */
 .ballot-row {
-  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
-  padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 0.5rem 0.75rem;
+  padding: 0.625rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+  scroll-margin: 1rem 0 8rem;
 }
-.ballot-main { flex: 1; min-width: 7rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
-.ballot-name { font-weight: 600; margin: 0; }
-.ballot-choice { flex: 1 1 11rem; display: grid; gap: 0.25rem; }
-.ballot-choice select { width: 100%; min-height: var(--tap); }
+@media (min-width: 40rem) {
+  .ballot-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .ballot-picker[open], .decree-check { grid-column: 1 / -1; }
+}
+.ballot-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; }
+.ballot-name { font-weight: 600; font-size: 1.0625rem; margin: 0; overflow-wrap: anywhere; }
+.ballot-picker { min-width: 0; }
+.ballot-current {
+  display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem;
+  padding: 0.375rem 0.75rem 0.375rem 0.5rem; list-style: none; cursor: pointer; touch-action: manipulation;
+  border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-sunken);
+  transition: border-color var(--fast) ease, background var(--fast) ease;
+}
+.ballot-current::-webkit-details-marker { display: none; }
+.ballot-current:hover { border-color: var(--accent); }
+.ballot-current:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ballot-current-choice { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.625rem; }
+.ballot-current-name { font-weight: 600; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.ballot-change { flex: none; display: inline-flex; color: var(--text-muted); transition: transform var(--fast) ease; }
+.ballot-picker[open] .ballot-change { transform: rotate(180deg); }
+.ballot-picker[open] .ballot-current { border-color: var(--accent); }
+.ballot-tiles { border: 0; margin: 0.5rem 0 0; padding: 0; min-width: 0; }
+.ballot-skip-avatar { background: var(--border); color: var(--text-muted); }
+.ballot-current-choice:has(.ballot-skip-avatar) .ballot-current-name { color: var(--text-muted); }
 .decree-check { font-size: 0.875rem; }
 .vote-actions { flex-direction: column; align-items: stretch; gap: 0.5rem; }
 .vote-tally { margin: 0; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
@@ -1898,12 +1948,15 @@ form[aria-busy="true"] .btn {
 .play-extras > form, .play-extras > .button_to { margin-top: 1rem; }
 
 /* ---------- The TV (layouts/tv) ----------
- * Read from across the room: everything big, nothing to scroll. Type
- * takes the smaller of a width and a height measure; tv_fit_controller.js
- * shrinks the roster if a long name still pushes it past the screen. */
-.tv-body { min-height: 100dvh; display: flex; overflow: hidden; }
-.tv-page { flex: 1; display: flex; padding: clamp(1rem, 3vh, 3rem) clamp(1rem, 4vw, 4rem); }
-.tv-screen { flex: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(0.75rem, 2.5vh, 2rem); text-align: center; margin: auto 0; }
+ * Read from across the room: the whole screen, nothing to scroll. The
+ * headline and news take what they need; the roster fills the rest, split
+ * into as many columns as make each tile biggest (tv_fit_controller.js
+ * sets --tv-cols, --tv-rows and the tile size, --tv-unit). Without that
+ * script the roster falls back to a plain grid of small rows. */
+.tv-body { height: 100vh; height: 100dvh; display: flex; overflow: hidden; }
+.tv-page { flex: 1; min-width: 0; min-height: 0; display: flex; padding: clamp(0.75rem, 2.5vh, 2.5rem) clamp(0.75rem, 2.5vw, 3rem); }
+.tv-screen { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(0.5rem, 2vh, 1.75rem); text-align: center; }
+.tv-screen > * { flex: none; }
 .tv-header { display: grid; gap: 0.25em; }
 .tv-kicker { margin: 0; color: var(--text-muted); font-size: clamp(1rem, min(2vw, 3.2vh), 2.25rem); }
 .tv-headline { margin: 0; font-size: clamp(2rem, min(5.5vw, 9vh), 6rem); line-height: 1.05; display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
@@ -1923,10 +1976,39 @@ form[aria-busy="true"] .btn {
 .tv-news p.is-latest { color: var(--text); font-weight: 600; animation: rise-in 600ms var(--ease-out) backwards; }
 .tv-roster {
   list-style: none; margin: 0; padding: 0; width: 100%;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: 0.6em;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: clamp(0.4rem, 1.2vmin, 1rem);
   font-size: clamp(0.875rem, min(1.6vw, 2.6vh), 1.75rem);
 }
-/* Avatar on the left; the name, and under it any chips, on the right. */
+/* Sized: the roster takes all the height left, and the tiles fill it. */
+.tv-roster[data-shape] {
+  flex: 1 1 0; min-height: 0; align-content: stretch;
+  grid-template-columns: repeat(var(--tv-cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--tv-rows), minmax(0, 1fr));
+}
+.tv-roster[data-shape] .tv-player { min-height: 0; overflow: hidden; }
+/* Big tiles: the avatar on top, the name under it, chips below that. */
+.tv-roster[data-shape="tile"] .tv-player {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--tv-unit) * 0.04); padding: calc(var(--tv-unit) * 0.06); text-align: center;
+}
+.tv-roster[data-shape="tile"] .person-avatar {
+  width: calc(var(--tv-unit) * 0.48); height: calc(var(--tv-unit) * 0.48);
+  font-size: calc(var(--tv-unit) * 0.2); flex: none;
+}
+.tv-roster[data-shape="tile"] .tv-player-name { font-size: clamp(0.875rem, calc(var(--tv-unit) * 0.15), 5rem); line-height: 1.1; }
+.tv-roster[data-shape="tile"] .tv-player-meta { justify-content: center; }
+.tv-roster[data-shape="tile"] .tv-player-meta .status-chip { font-size: clamp(0.7rem, calc(var(--tv-unit) * 0.075), 2.25rem); }
+/* Short, wide tiles (a phone, or a big table): the avatar beside the name. */
+.tv-roster[data-shape="row"] .tv-player {
+  column-gap: calc(var(--tv-unit) * 0.2); padding: calc(var(--tv-unit) * 0.1) calc(var(--tv-unit) * 0.2);
+}
+.tv-roster[data-shape="row"] .person-avatar {
+  width: calc(var(--tv-unit) * 0.7); height: calc(var(--tv-unit) * 0.7); font-size: calc(var(--tv-unit) * 0.28);
+}
+.tv-roster[data-shape="row"] .tv-player-name { font-size: clamp(0.8rem, calc(var(--tv-unit) * 0.3), 3rem); line-height: 1.1; }
+.tv-roster[data-shape="row"] .tv-player-meta .status-chip { font-size: clamp(0.65rem, calc(var(--tv-unit) * 0.17), 1.5rem); }
+/* Unsized (no script yet): avatar on the left; the name, and under it any
+   chips, on the right. */
 .tv-player {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.6em; row-gap: 0.2em;
   padding: 0.5em 0.75em; text-align: left;
@@ -1938,11 +2020,21 @@ form[aria-busy="true"] .btn {
 .tv-player-meta { display: flex; flex-wrap: wrap; gap: 0.3em; }
 .tv-player:not(:has(.tv-player-meta)) .person-avatar { grid-row: auto; }
 .tv-player-meta .status-chip { font-size: 0.75em; }
-.tv-player.is-out { opacity: 0.55; }
-.tv-player.is-out .person-avatar { filter: grayscale(1); }
-.tv-player.is-out .tv-player-name { text-decoration: line-through; }
+/* Out: faded, but a revealed role's chip stays at full strength, so the
+   werewolves read red from across the room. */
+.tv-player.is-out { background: transparent; }
+.tv-player.is-out .person-avatar { filter: grayscale(1); opacity: 0.55; }
+.tv-player.is-out .tv-player-name { text-decoration: line-through; opacity: 0.55; }
 .tv-roster:has(.is-joined) .tv-player:not(.is-joined) { opacity: 0.6; }
 .tv-player.is-joined { border-color: var(--accent); }
+/* How to get in, always on screen once the game is going. */
+.tv-footer {
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4em;
+  color: var(--text-muted); font-size: clamp(0.8rem, min(1.4vw, 2.2vh), 1.5rem);
+}
+.tv-footer .icon { width: 1em; height: 1em; }
+.tv-footer strong { color: var(--text); overflow-wrap: anywhere; }
+.tv-footer-code { letter-spacing: 0.12em; }
 .tv-idle { margin: auto; display: grid; justify-items: center; gap: 0.5em; font-size: clamp(1rem, min(2.5vw, 4vh), 2.5rem); }
 .tv-idle h1 { margin: 0; font-size: 1.6em; }
 .tv-idle p { margin: 0; color: var(--text-muted); }

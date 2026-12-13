@@ -1,9 +1,12 @@
 <%# Voting: one ballot per living player, in seat order. Each starts on
     Skip, and an empty ballot counts as Skip (VoteResolver): the person
     with the most votes goes out only with more votes than Skip. Anyone
-    can vote for anyone still in, themselves included. The tally at the
-    bottom says what will happen as the GM fills it in (vote_tally_controller).
-    A reopened vote comes back filled in. Locals: game. %>
+    can vote for anyone still in, themselves included.
+    Each ballot is a big button showing the vote so far; tapping it opens a
+    grid of faces (radios, so it works without JS). Picking one closes it
+    and moves on to the next voter (vote_tally_controller), and the tally
+    at the bottom says what will happen. A reopened vote comes back filled
+    in. Locals: game. %>
 <% living = game.players.alive.with_attached_photo.to_a %>
 <% decree_available = Roles::Mayor.decree_available?(game) %>
 <% prior_ballots = game.votes.where(day_number: game.day_number).index_by(&:voter_player_id) %>
@@ -18,27 +21,54 @@
               vote_tally_decree_value: t(".tally_decree") } do |f| %>
   <ul class="ballot-list">
     <% living.each do |voter| %>
-      <li class="ballot-row">
-        <%= player_avatar(voter) %>
+      <% chosen_id = prior_ballots[voter.id]&.target_player_id %>
+      <% chosen = living.find { |p| p.id == chosen_id } %>
+      <% field = "ballots[#{voter.id}]" %>
+      <li class="ballot-row" data-vote-tally-target="row" data-voter="<%= voter.id %>">
         <div class="ballot-main">
-          <%= label_tag "ballots_#{voter.id}", voter.name, class: "ballot-name" %>
+          <%= player_avatar(voter) %>
+          <span class="ballot-name" id="ballot_voter_<%= voter.id %>"><%= voter.name %></span>
           <% voter.status_effects.each do |effect| %>
             <span class="status-chip status-in_progress"><%= icon(:mic_off) %><%= t("effects.#{effect}") %></span>
           <% end %>
         </div>
-        <div class="ballot-choice">
-          <%= select_tag "ballots[#{voter.id}]",
-                options_for_select([ [ t(".skip"), "" ] ] + living.map { |p| [ p == voter ? t(".self", name: p.name) : p.name, p.id, { data: { name: p.name } } ] },
-                                   prior_ballots[voter.id]&.target_player_id),
-                id: "ballots_#{voter.id}", data: { vote_tally_target: "ballot", action: "vote-tally#update" } %>
-          <% if decree_available && voter.role_key == Roles::Mayor.key %>
-            <label class="inline-check decree-check">
-              <%= check_box_tag "ballots[mayor_decree]", "1", prior_ballots.values.any?(&:mayor_decree),
-                                data: { vote_tally_target: "decree", action: "vote-tally#update", voter: voter.id } %>
-              <%= game.t("roles.mayor.decree_checkbox") %>
+        <details class="ballot-picker" data-vote-tally-target="picker" data-action="keydown->vote-tally#key">
+          <summary class="ballot-current" aria-describedby="ballot_voter_<%= voter.id %>">
+            <span class="visually-hidden"><%= t(".votes_for", name: voter.name) %></span>
+            <span class="ballot-current-choice" data-vote-tally-target="current">
+              <% if chosen %>
+                <%= player_avatar(chosen) %><span class="ballot-current-name"><%= chosen == voter ? t(".self", name: chosen.name) : chosen.name %></span>
+              <% else %>
+                <span class="person-avatar player-avatar ballot-skip-avatar" aria-hidden="true"><%= icon(:skip) %></span><span class="ballot-current-name"><%= t(".skip") %></span>
+              <% end %>
+            </span>
+            <span class="ballot-change"><%= icon(:chevron_down) %></span>
+          </summary>
+          <fieldset class="ballot-tiles target-tiles">
+            <legend class="visually-hidden"><%= t(".votes_for", name: voter.name) %></legend>
+            <label class="target-tile ballot-skip">
+              <%= radio_button_tag field, "", chosen.nil?, id: "ballots_#{voter.id}_skip",
+                    data: { name: "", action: "click->vote-tally#pick" } %>
+              <span class="person-avatar player-avatar ballot-skip-avatar" aria-hidden="true"><%= icon(:skip) %></span>
+              <span class="target-name"><%= t(".skip") %></span>
             </label>
-          <% end %>
-        </div>
+            <% living.each do |target| %>
+              <label class="target-tile">
+                <%= radio_button_tag field, target.id, chosen == target, id: "ballots_#{voter.id}_#{target.id}",
+                      data: { name: target.name, action: "click->vote-tally#pick" } %>
+                <%= player_avatar(target) %>
+                <span class="target-name"><%= target.name %><% if target == voter %><small class="target-self"><%= t(".self_tag") %></small><% end %></span>
+              </label>
+            <% end %>
+          </fieldset>
+        </details>
+        <% if decree_available && voter.role_key == Roles::Mayor.key %>
+          <label class="inline-check decree-check">
+            <%= check_box_tag "ballots[mayor_decree]", "1", prior_ballots.values.any?(&:mayor_decree),
+                              data: { vote_tally_target: "decree", action: "vote-tally#update", voter: voter.id } %>
+            <%= game.t("roles.mayor.decree_checkbox") %>
+          </label>
+        <% end %>
       </li>
     <% end %>
   </ul>

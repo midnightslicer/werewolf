@@ -3,13 +3,16 @@ module Roles
   # NightResolver applies a night. Roles interact through it (a Doctor
   # protection blocks a Mafia kill) instead of knowing about each other.
   class NightContext
-    attr_reader :game, :deaths
+    # saved: players a kill was aimed at but a protection stopped. Only the
+    # GM hears who (NightResolver logs it privately).
+    attr_reader :game, :deaths, :saved
 
     def initialize(game)
       @game = game
       @protected_ids = []
       @deaths = []
       @kill_blocked = false
+      @saved = []
       @protections_settled = false
       @pending_kills = []
     end
@@ -58,6 +61,7 @@ module Roles
     def apply_kill(player, how)
       if protected?(player)
         @kill_blocked = true
+        @saved << player unless @saved.include?(player)
         return
       end
 

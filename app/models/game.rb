@@ -84,6 +84,29 @@ class Game < ApplicationRecord
 
   # The TV screen (/watch/<username>) follows whatever game it should be
   # showing (User#tv_game); re-render it in the GM's language.
+  # The same people in the same seats as `original`, for the next game:
+  # names, photos, and the phones that held each seat. Call
+  # original.send_phones_along afterwards (outside the transaction) to move
+  # those phones over.
+  def seat_players_from!(original)
+    original.players.order(:seat_number).each_with_index do |player, index|
+      copy = players.create!(name: player.name, seat_number: index + 1, claim_digest: player.claim_digest)
+      copy.photo.attach(player.photo.blob) if player.photo_saved?
+    end
+  end
+
+  # Tells each phone on this game to look again; one that holds a seat in
+  # the GM's newer game goes there (PlaysController#show).
+  def send_phones_along
+    players.each(&:broadcast_card)
+  end
+
+  # The game the GM would most likely bring the players over from: their
+  # latest one with anyone at the table.
+  def self.latest_with_players
+    joins(:players).distinct.order(created_at: :desc).first
+  end
+
   def broadcast_tv
     user.broadcast_tv
   end

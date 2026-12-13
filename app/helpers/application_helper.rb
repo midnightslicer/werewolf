@@ -48,8 +48,7 @@ module ApplicationHelper
   def player_avatar(player, class: nil)
     css = [ "person-avatar", "player-avatar", binding.local_variable_get(:class) ].compact.join(" ")
     content = if player.photo_saved?
-      image_tag(player_photo_path(player.signed_id(purpose: :photo, expires_in: PlayerPhotosController::LINK_LIFETIME)),
-                alt: "", decoding: "async")
+      image_tag(player_photo_path(PlayerPhotosController.link_id(player), v: player.photo.blob.id), alt: "", decoding: "async")
     else
       initials(player.name)
     end

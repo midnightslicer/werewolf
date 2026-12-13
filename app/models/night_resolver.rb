@@ -76,6 +76,13 @@ class NightResolver
     end
     night.protections_settled!
 
+    # Who a protection saved, for the GM alone: some tables announce saves,
+    # some don't, so the public news never says (events.player_saved
+    # reads like a quiet night). The dawn screen shows these to the GM.
+    night.saved.each do |player|
+      @game.log_event!(event_type: "saved", description: @game.t("events.saved_private", name: player.name), public: false)
+    end
+
     # No role logged a death: tell the town the night was survivable.
     if night.quiet?
       key = night.kill_blocked? ? "player_saved" : "quiet_night"

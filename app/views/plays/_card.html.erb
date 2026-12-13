@@ -15,8 +15,6 @@
             <%= icon(:trophy) %><%= game.winning_team ? t("plays.card.wins", team: game.winning_team_name) : t("plays.card.ended") %>
           <% elsif !player.alive? %>
             <%= icon(:skull) %><%= t("plays.card.out") %>
-          <% elsif game.setup? && player.role_key %>
-            <%= icon(:clock) %><%= t("plays.card.dealt") %>
           <% elsif game.setup? %>
             <%= icon(:clock) %><%= t("plays.card.waiting") %>
           <% else %>
@@ -27,7 +25,14 @@
     </div>
   </div>
 
-  <% if player.role_class %>
+  <% if game.setup? %>
+    <%# Dealing isn't final until the game starts (the GM can re-deal or swap
+        roles by hand), so no role shows until night 1. %>
+    <div class="empty-state">
+      <%= icon(:moon) %>
+      <p><%= t("plays.card.until_night") %></p>
+    </div>
+  <% elsif player.role_class %>
     <% role = player.role_class %>
     <%# Covered until tapped, and covered again with one more tap, so
         whoever's next to you can't read it. Without JS it's a <details>. %>
@@ -50,11 +55,6 @@
     <% unless game.completed? %>
       <p class="play-footnote"><%= t("plays.card.secret") %></p>
     <% end %>
-  <% elsif !game.completed? %>
-    <div class="empty-state">
-      <%= icon(:layers) %>
-      <p><%= t("plays.card.no_role") %></p>
-    </div>
   <% end %>
 
   <% unless game.completed? %>

@@ -16,6 +16,16 @@ export default class extends Controller {
     if (incoming && edited(field) && !matches(field, incoming)) event.preventDefault()
   }
 
+  // Morphing a <select> updates its options' `selected` attributes but not
+  // what the select shows, so a refreshed page could still say "No role
+  // yet" after the server dealt one. Once a select has been morphed (it
+  // wasn't a kept draft), show what the server rendered.
+  morphed(event) {
+    const el = event.target
+    if (!(el instanceof HTMLSelectElement)) return
+    for (const option of el.options) option.selected = option.defaultSelected
+  }
+
   sent(event) {
     for (const field of event.target.elements) settle(field)
   }

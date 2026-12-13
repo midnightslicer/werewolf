@@ -44,21 +44,26 @@
         </fieldset>
       <% end %>
     <% else %>
+      <%# Nobody wakes for this role tonight. If the table could still think
+          it's in play (a holder alive but spent, or gone with the role
+          kept secret), call it anyway; if everyone saw the role go, skip it. %>
       <% gone = holders.reject(&:alive?) %>
-      <div class="night-note">
-        <span class="night-role"><%= role.display_name(game) %></span>
+      <% call_anyway = holders.any?(&:alive?) || gone.any? { |player| !game.reveal_role_for?(player) } %>
+      <div class="night-note <%= call_anyway ? "is-call team-#{role.team}" : "is-skip" %>">
+        <div class="night-note-head">
+          <span class="night-role"><%= role.display_name(game) %></span>
+          <span class="status-chip <%= call_anyway ? "status-in_progress" : "status-undone" %> night-note-chip">
+            <%= call_anyway ? icon_label(:message, t(".call_anyway")) : icon_label(:x, t(".skip_it")) %>
+          </span>
+        </div>
         <% if holders.any?(&:alive?) %>
-          <span><%= t(".spent") %></span>
+          <span class="night-note-line"><%= t(".spent") %></span>
         <% else %>
           <% gone.each do |player| %>
             <span class="night-note-line">
               <%= icon(player.eliminated_how == "day_vote" ? :vote : :skull) %>
-              <%= t(".gone_#{player.eliminated_how}", name: player.name, day: player.eliminated_on_day) %>
-              <% if game.reveal_role_for?(player) %>
-                <strong><%= t(".gone_revealed") %></strong>
-              <% else %>
-                <strong><%= t(".gone_secret") %></strong>
-              <% end %>
+              <span><%= t(".gone_#{player.eliminated_how}", name: player.name, day: player.eliminated_on_day) %>
+              <%= game.reveal_role_for?(player) ? t(".gone_revealed") : t(".gone_secret") %></span>
             </span>
           <% end %>
         <% end %>

@@ -5,6 +5,17 @@
   <%= form_with model: @game do |f| %>
     <%= render "shared/form_errors", object: @game %>
     <%= render "games/settings_fields", f: f, game: @game %>
+    <% if @previous %>
+      <%# Ticked by default: most nights it's the same people. Their phones
+          come along to the new game. %>
+      <div class="form-field">
+        <label class="inline-check">
+          <%= check_box_tag :bring_players_from, @previous.id, params[:bring_players_from].present? || !request.post?, id: "bring_players_from" %>
+          <%= t(".bring_players", count: @previous.players.size, name: @previous.name) %>
+        </label>
+        <small><%= t(".bring_players_hint") %></small>
+      </div>
+    <% end %>
     <div class="form-actions">
       <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:arrow_right, t(".submit")) %><% end %>
       <%= link_to t("common.never_mind"), games_path, class: "btn btn-quiet" %>

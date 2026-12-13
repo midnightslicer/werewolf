@@ -68,7 +68,7 @@ es:
     choose: Elegir una foto
     change: Cambiar la foto
     remove: Quitar la foto
-    hint: Puedes recortarla antes. Se achica en tu teléfono, así que las fotos grandes sirven.
+    hint: Puedes recortarla antes.
     crop_title: Recorta la foto
     crop_hint: Arrástrala para moverla y haz zoom para ajustarla. El círculo es lo que todos ven.
     crop_area: Área de recorte. Las flechas la mueven; más y menos hacen zoom.
@@ -197,7 +197,8 @@ es:
   events:
     game_started: Cae la noche sobre el pueblo.
     quiet_night: Sale el sol. Todos pasaron la noche.
-    player_saved: Sale el sol. Todos pasaron la noche. Alguien tuvo mucha suerte.
+    player_saved: Sale el sol. Todos pasaron la noche.
+    saved_private: "Atacaron a %{name}, pero tenía protección."
     found_dead: "Encontraron muerto a %{name}."
     role_reveal: "Su rol: %{role}."
     voted_out:
@@ -378,7 +379,7 @@ es:
     role_assignments:
       setup_only: Los roles solo se reparten mientras se prepara.
       count_mismatch: El reparto tiene %{total} cartas, pero hay %{expected} personas en la mesa. No se repartió nada.
-      dealt: Roles repartidos. El teléfono de cada uno ya muestra su rol.
+      dealt: Roles repartidos. Cambia los que quieras abajo. Los teléfonos los muestran cuando empiece la primera noche.
     game_starts:
       already_started: Esta partida ya empezó.
       another_active: Otra de tus partidas sigue en juego. Termínala antes de empezar esta.
@@ -467,6 +468,10 @@ es:
       intro: Un nombre para la tele, y a qué se juega. La gente puede unirse desde sus teléfonos en cuanto esté hecha.
       default_name: "Noche del %{day}"
       submit: Crear la partida
+      bring_players:
+        one: Traer a la persona de %{name}
+        other: Traer a las %{count} personas de %{name}
+      bring_players_hint: Mismos lugares, y sus teléfonos pasan solos a la nueva partida.
     edit:
       title: Ajustes · %{name}
       heading: Ajustes de la partida
@@ -483,6 +488,8 @@ es:
       day: Día %{day}
       tv: Tele
       settings: Ajustes
+      code: Código
+      join_hint: La gente se une en %{address} con este código.
     setup:
       join_heading: Los jugadores se unen desde sus teléfonos
       join_body_html: "Van a %{address} y escriben %{code}. Pueden tocar su nombre o añadirse con una foto. También está en la tele."
@@ -549,14 +556,18 @@ es:
       gone_gm_override: "%{name} salió el día %{day}."
       gone_revealed: Todos vieron su rol, así que no hace falta llamarlo.
       gone_secret: Su rol sigue en secreto, así que llámalo como si siguiera aquí.
+      call_anyway: Llámalo igual. Nadie despierta.
+      skip_it: Sáltalo
       nobody_acts: Nadie que quede actúa de noche. Pasa directo a la mañana.
       resolve: Llega la mañana
     dawn:
       heading: Amanecer del día %{day}
       hint: La tele todavía muestra la noche. Lee esto en voz alta y luego empieza el día.
       read_out: Leer en voz alta
-      protected_hint: "Solo para ti: esta noche protegieron a %{names}."
-      silenced_hint: "Solo para ti: %{names} no puede hablar hoy. Dilo, pero no por qué."
+      only_you: Solo tú ves esto
+      saved_hint: "%{note} Díselo a la mesa si en tu casa se anuncian los rescates."
+      protected_hint: "Protegieron a %{names}, pero no hubo ningún ataque."
+      silenced_hint: "%{names} no puede hablar hoy."
       begin_day: Empezar el día
     day:
       heading: Día %{day}
@@ -564,9 +575,11 @@ es:
       open_voting: Abrir la votación
     voting:
       heading: La votación del día %{day}
-      hint: Elige por quién vota cada persona. Todos empiezan en Pasar, y Pasar también cuenta.
+      hint: Toca el voto de cada persona. Todos empiezan en Pasar, y Pasar también cuenta.
       skip: Pasar
       self: "%{name} (a sí mismo)"
+      self_tag: a sí mismo
+      votes_for: "%{name} vota por"
       tally_out: "%{name} queda fuera."
       tally_nobody: Pasar tiene los mismos votos o más, así que nadie queda fuera.
       tally_tie: Hay empate, así que nadie queda fuera.
@@ -588,6 +601,7 @@ es:
         one: "En la mesa (siguen %{count} de %{total})"
         other: "En la mesa (siguen %{count} de %{total})"
       gm_only_hint: Solo tú ves estos roles.
+      section_heading: La mesa y los arreglos
     gm_tools:
       heading: ¿Te equivocaste?
       reopen_hint: Vuelve un paso atrás (la última noche o votación), con lo anotado todavía ahí.
@@ -624,6 +638,7 @@ es:
       wins: "¡Ganó %{team}!"
       ended_early: La partida terminó antes
       out: Fuera
+      join_footer_html: "Únete en %{address} con el código %{code}"
 
   plays:
     new:
@@ -631,7 +646,7 @@ es:
       heading: Unirse a una partida
       intro: Escribe las cuatro letras de la tele, o pregúntale a quien lleva la partida.
       code_label: Código de la partida
-      code_hint: Cuatro letras, como KQWX.
+      code_hint: Las cuatro letras de la tele.
       join: Unirme
       back_heading: "Estás en %{name}"
       back_body: Tu rol te espera.
@@ -649,12 +664,12 @@ es:
       name_label: Tu nombre
       name_hint: Como todos te llaman, para que se vea fácil en la tele.
       photo_label: Una foto (opcional)
-      photo_hint: Para la tele. Se achica en tu teléfono antes.
+      photo_hint: Se ve en la tele junto a tu nombre.
       add_me: Añadirme a la partida
     card:
       code: Código %{code}
-      waiting: Esperando que el narrador reparta los roles
-      dealt: Tu rol está listo. La partida empieza pronto.
+      waiting: Esperando que empiece la partida
+      until_night: Tu rol aparece aquí cuando empiece la primera noche.
       alive: Sigues en la partida
       out: Quedaste fuera. Guarda tu rol en secreto hasta que termine la partida.
       wins: "Fin de la partida: ¡ganó %{team}!"
@@ -665,7 +680,6 @@ es:
       team: "Tu bando: %{team}"
       hide: Ocultarlo otra vez
       secret: Tu rol es solo tuyo. No enseñes la pantalla.
-      no_role: Todavía sin rol. Aparece aquí en cuanto el narrador reparta.
       more: Más
       photo_label: Tu foto
       photo_hint: Se ve en la tele junto a tu nombre.

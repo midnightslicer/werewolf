@@ -24,7 +24,7 @@
     </div>
     <% if game.players.any? %>
       <p class="tv-count"><%= t("tvs.screen.at_the_table", count: game.players.size) %></p>
-      <ul class="tv-roster">
+      <ul class="tv-roster" data-tv-fit-target="roster">
         <% game.players.with_attached_photo.each do |player| %>
           <li class="tv-player<%= " is-joined" if player.claimed? %>">
             <%= player_avatar(player) %>
@@ -44,7 +44,10 @@
         <% end %>
       </h1>
     </header>
-    <% announcements = game.public_announced_events.where.not(event_type: %w[game_started game_ended]).chronological.last(3) %>
+    <%# Only the latest step's news (one night's deaths, or one vote), not
+        the whole game's history. %>
+    <% news = game.public_announced_events.where.not(event_type: %w[game_started game_ended]).chronological.to_a %>
+    <% announcements = news.last ? news.select { |event| [ event.day_number, event.phase ] == [ news.last.day_number, news.last.phase ] } : [] %>
     <% if announcements.any? %>
       <div class="tv-news" aria-live="polite">
         <% announcements.each_with_index do |event, index| %>
@@ -52,7 +55,7 @@
         <% end %>
       </div>
     <% end %>
-    <ul class="tv-roster">
+    <ul class="tv-roster" data-tv-fit-target="roster">
       <% game.players.with_attached_photo.each do |player| %>
         <% shown_alive = game.completed? ? player.alive? : game.publicly_alive?(player) %>
         <li class="tv-player <%= shown_alive ? "is-alive" : "is-out" %>">
@@ -67,7 +70,7 @@
               <span class="status-chip status-undone"><%= icon(:skull) %><%= t("tvs.screen.out") %></span>
             <% end %>
             <% if game.completed? || (!shown_alive && game.reveal_role_for?(player)) %>
-              <span class="status-chip status-planned"><%= player.role_name %></span>
+              <span class="status-chip team-chip team-<%= player.role_class&.team %>"><%= player.role_name %></span>
             <% end %>
           <% end %>
           <% if chips.present? && chips.strip.present? %>
@@ -76,5 +79,9 @@
         </li>
       <% end %>
     </ul>
+    <%# Latecomers, or a phone that lost its page, can still get in. %>
+    <% unless game.completed? %>
+      <p class="tv-footer"><%= icon(:smartphone) %><span><%= t("tvs.screen.join_footer_html", address: tag.strong(play_address), code: tag.strong(game.join_code, class: "tv-footer-code")) %></span></p>
+    <% end %>
   <% end %>
 </div>

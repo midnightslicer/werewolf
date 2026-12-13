@@ -27,6 +27,13 @@ class PlayTest < ActionDispatch::IntegrationTest
     assert_redirected_to play_path("WKND")
     follow_redirect!
     assert_select "#player_card h1", "Ana"
+    # Dealt, but not shown until the night: the GM may still swap roles.
+    assert_select ".role-card", 0
+    assert_no_match(/Werewolf|werewolves/, css_select("#player_card").text)
+    assert_select ".empty-state", text: /when the first night starts/
+
+    @game.update!(status: :night, day_number: 1)
+    get play_path("WKND")
     assert_select ".role-card-name", "Werewolf"
     assert_select ".role-card-rules", text: /Each night the werewolves wake up together/
     assert_no_match(/Ben|Healer/, css_select("#player_card").text)
@@ -64,7 +71,7 @@ class PlayTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "#player_card h1", "Cleo"
-    assert_select ".empty-state", text: /No role yet/
+    assert_select ".empty-state", text: /when the first night starts/
   end
 
   test "a name already at the table is refused with a hint" do
@@ -129,6 +136,7 @@ class PlayTest < ActionDispatch::IntegrationTest
 
   test "a phone speaks its own language" do
     post play_seat_path("WKND"), params: { player_id: @ana.id }
+    @game.update!(status: :night, day_number: 1)
     get play_path("WKND"), headers: { "Accept-Language" => "es-MX,es;q=0.9" }
     assert_select "html[lang=es]"
     assert_select ".role-card-name", "Hombre lobo"

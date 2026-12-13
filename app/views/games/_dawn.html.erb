@@ -10,16 +10,29 @@
   <% news.each do |event| %>
     <p class="announcement"><%= icon(:message) %><span><%= event.description %></span></p>
   <% end %>
-  <% protected_players = game.night_actions.where(day_number: game.day_number, action_type: "protect").where.not(target_player_id: nil).includes(:target_player).map(&:target_player) %>
+  <%# For the GM alone, one note per line: who a protection saved (tell the
+      table only if your house rules announce saves), who was protected
+      with no attack, and who can't speak today. Saves are logged
+      privately by NightResolver; the public news never mentions them. %>
+  <% saves = game.game_events.where(day_number: game.day_number, phase: "night", event_type: "saved", public: false).chronological.to_a %>
+  <% protected_only = game.night_actions.where(day_number: game.day_number, action_type: "protect").where.not(target_player_id: nil)
+       .includes(:target_player).map(&:target_player).uniq
+       .reject { |player| saves.any? { |event| event.description.include?(player.name) } } %>
   <% silenced_players = game.players.alive.select { |player| player.role_effects.include?(:silenced) } %>
-  <% if protected_players.any? || silenced_players.any? %>
-    <div class="secret-note">
-      <% if protected_players.any? %>
-        <p><%= icon(:shield) %><%= t(".protected_hint", names: protected_players.map(&:name).uniq.to_sentence) %></p>
-      <% end %>
-      <% if silenced_players.any? %>
-        <p><%= icon(:mic_off) %><%= t(".silenced_hint", names: silenced_players.map(&:name).to_sentence) %></p>
-      <% end %>
+  <% if saves.any? || protected_only.any? || silenced_players.any? %>
+    <div class="gm-notes">
+      <p class="gm-notes-label"><%= icon(:lock) %><%= t(".only_you") %></p>
+      <ul>
+        <% saves.each do |event| %>
+          <li class="gm-note is-save"><%= icon(:shield) %><span><%= t(".saved_hint", note: event.description) %></span></li>
+        <% end %>
+        <% if protected_only.any? %>
+          <li class="gm-note"><%= icon(:shield) %><span><%= t(".protected_hint", names: protected_only.map(&:name).to_sentence) %></span></li>
+        <% end %>
+        <% if silenced_players.any? %>
+          <li class="gm-note"><%= icon(:mic_off) %><span><%= t(".silenced_hint", names: silenced_players.map(&:name).to_sentence) %></span></li>
+        <% end %>
+      </ul>
     </div>
   <% end %>
   <div class="form-actions sticky-actions">

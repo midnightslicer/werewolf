@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 // card-back slots that take on each team's color, a "fill the rest"
 // shortcut on the filler role, and a submit button that stays disabled
 // (relabelled "N slots left") until the deck is full — going over the
-// player count is impossible from the UI.
+// player count is impossible from the UI. With the deck full, + on a
+// special role swaps one filler card (Villager) for it.
 //
 // The number inputs still carry counts[key], so the server action is
 // unchanged and re-checks the sum as a backstop. Without JS the form
@@ -27,6 +28,11 @@ export default class extends Controller {
   }
 
   increment({ params: { key } }) {
+    if (this.remaining() === 0 && key !== this.fillerValue) {
+      const filler = this.input(this.fillerValue)
+      if (this.count(filler) === 0) return
+      filler.value = this.count(filler) - 1
+    }
     this.adjust(key, 1)
   }
 
@@ -72,7 +78,11 @@ export default class extends Controller {
 
     this.submitTarget.value = full ? this.dealLabel : this.slotsLabel(remaining)
     this.submitTarget.disabled = !full
-    this.plusTargets.forEach((button) => (button.disabled = full))
+    const fillers = this.count(this.input(this.fillerValue))
+    this.plusTargets.forEach((button) => {
+      const isFiller = button.dataset.deckBuilderKeyParam === this.fillerValue
+      button.disabled = full && (isFiller || fillers === 0)
+    })
     this.fillTargets.forEach((button) => (button.disabled = full))
     this.minusTargets.forEach((button) => {
       button.disabled = this.count(this.input(button.dataset.deckBuilderKeyParam)) === 0

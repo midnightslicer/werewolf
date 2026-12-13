@@ -71,7 +71,7 @@ en:
     choose: Choose a photo
     change: Change photo
     remove: Remove photo
-    hint: You can crop it first. It's shrunk on your phone, so big photos are fine.
+    hint: You can crop it first.
     crop_title: Crop the photo
     crop_hint: Drag to move it, zoom to fit. The circle is what everyone sees.
     crop_area: Photo crop area. Arrow keys move it, plus and minus zoom.
@@ -201,7 +201,10 @@ en:
   events:
     game_started: Night falls on the town.
     quiet_night: The sun rises. Everyone made it through the night.
-    player_saved: The sun rises. Everyone made it through the night. Someone was very lucky.
+    # Public, so it says no more than a quiet night: some tables don't
+    # announce saves. The GM hears who was saved (saved_private, below).
+    player_saved: The sun rises. Everyone made it through the night.
+    saved_private: "%{name} was attacked, but protected."
     found_dead: "%{name} was found dead."
     role_reveal: "Their role: %{role}."
     voted_out:
@@ -382,7 +385,7 @@ en:
     role_assignments:
       setup_only: Roles can only be dealt while setting up.
       count_mismatch: The deal has %{total} cards, but there are %{expected} people at the table. Nothing was dealt.
-      dealt: Roles dealt. Everyone's phone shows their role now.
+      dealt: Roles dealt. Swap any by hand below. Phones show them when the first night starts.
     game_starts:
       already_started: This game has already started.
       another_active: Another of your games is still being played. End it before starting this one.
@@ -471,6 +474,10 @@ en:
       intro: A name for the TV, and which game you're playing. People can join from their phones once it's made.
       default_name: "%{day} night"
       submit: Make the game
+      bring_players:
+        one: Bring the 1 person from %{name}
+        other: Bring the %{count} people from %{name}
+      bring_players_hint: Same seats, and their phones move to the new game by themselves.
     edit:
       title: Settings · %{name}
       heading: Game settings
@@ -487,6 +494,8 @@ en:
       day: Day %{day}
       tv: TV
       settings: Settings
+      code: Code
+      join_hint: People join at %{address} with this code.
     setup:
       join_heading: Players join on their phones
       join_body_html: "They go to %{address} and type %{code}. They can tap their name, or add themselves with a photo. It's on the TV too."
@@ -553,14 +562,18 @@ en:
       gone_gm_override: "%{name} left on day %{day}."
       gone_revealed: Everyone saw their role, so there's no need to call it.
       gone_secret: Their role is still secret, so keep calling it as if they were here.
+      call_anyway: Call it anyway. No one wakes.
+      skip_it: Skip this one
       nobody_acts: Nobody left acts at night. Go straight to morning.
       resolve: Morning comes
     dawn:
       heading: Dawn of day %{day}
       hint: The TV still shows the night. Read this out, then start the day.
       read_out: Read out
-      protected_hint: "Just for you: %{names} was protected tonight."
-      silenced_hint: "Just for you: %{names} can't speak today. Say so, but not why."
+      only_you: Only you see this
+      saved_hint: "%{note} Tell the table if your house rules announce saves."
+      protected_hint: "%{names} was protected, but no one attacked them."
+      silenced_hint: "%{names} can't speak today."
       begin_day: Start the day
     day:
       heading: Day %{day}
@@ -568,9 +581,11 @@ en:
       open_voting: Open the vote
     voting:
       heading: The vote on day %{day}
-      hint: Pick who each person votes for. Everyone starts on Skip, and Skip counts too.
+      hint: Tap each person's vote. Everyone starts on Skip, and Skip counts too.
       skip: Skip
       self: "%{name} (themselves)"
+      self_tag: themselves
+      votes_for: "%{name} votes for"
       tally_out: "%{name} goes out."
       tally_nobody: Skip has as many votes or more, so no one goes out.
       tally_tie: It's a tie, so no one goes out.
@@ -592,6 +607,7 @@ en:
         one: "At the table (%{count} of %{total} still in)"
         other: "At the table (%{count} of %{total} still in)"
       gm_only_hint: Only you see these roles.
+      section_heading: The table and fixes
     gm_tools:
       heading: Made a mistake?
       reopen_hint: Go back one step (the last night or vote), with what was entered still there.
@@ -628,6 +644,7 @@ en:
       wins: "%{team} won!"
       ended_early: The game ended early
       out: Out
+      join_footer_html: "Join at %{address} with the code %{code}"
 
   plays:
     new:
@@ -635,7 +652,7 @@ en:
       heading: Join a game
       intro: Type the four letters on the TV, or ask whoever's running the game.
       code_label: Game code
-      code_hint: Four letters, like KQWX.
+      code_hint: The four letters on the TV.
       join: Join
       back_heading: "You're in %{name}"
       back_body: Your role is waiting.
@@ -653,12 +670,12 @@ en:
       name_label: Your name
       name_hint: The name everyone calls you, so it's easy to spot on the TV.
       photo_label: A photo (optional)
-      photo_hint: For the TV. It's shrunk on your phone first.
+      photo_hint: Shown on the TV next to your name.
       add_me: Add me to the game
     card:
       code: Code %{code}
-      waiting: Waiting for the game master to deal the roles
-      dealt: Your role is ready. The game starts soon.
+      waiting: Waiting for the game to start
+      until_night: Your role shows here when the first night starts.
       alive: Still in the game
       out: You're out. Keep your role to yourself until the game is over.
       wins: "Game over: %{team} won!"
@@ -669,7 +686,6 @@ en:
       team: "Your side: %{team}"
       hide: Hide it again
       secret: Your role is yours alone. Don't show your screen.
-      no_role: No role yet. It shows here as soon as the game master deals.
       more: More
       photo_label: Your photo
       photo_hint: Shown on the TV next to your name.

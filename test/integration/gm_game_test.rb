@@ -72,12 +72,51 @@ class GmGameTest < ActionDispatch::IntegrationTest
 
     get game_path(game)
     assert_response :success
-    assert_select ".night-note", text: /Dora was voted out on day 2\..*Everyone saw their role/m
-    assert_select ".night-note", text: /Ivo was killed on night 1\..*keep calling it/m
+    assert_select ".night-note.is-skip", text: /Dora was voted out on day 2\..*Everyone saw their role.*/m
+    assert_select ".night-note.is-skip", text: /Skip this one/
+    assert_select ".night-note.is-call.team-town", text: /Ivo was killed on night 1\..*keep calling it/m
+    assert_select ".night-note.is-call", text: /Call it anyway/
 
     order = css_select(".night-prompt .night-role, .night-note .night-role").map { |node| node.text.strip }
     assert_equal %w[Werewolf Healer Seer], order, "the role list's order, alive or not"
     assert_select ".night-prompt .target-tile input[type=radio]", 3 + 1 # Wolf, Tess and Tom, and No one
+  end
+
+  test "dawn tells the GM alone who was saved, who was protected for nothing, and who can't speak" do
+    game = @gm.games.create!(name: "Dawn", flavor: "werewolf", status: :night, day_number: 1)
+    wolf = game.players.create!(name: "Wolf", role_key: "mafia")
+    healer = game.players.create!(name: "Hana", role_key: "doctor")
+    levi = game.players.create!(name: "Levi", role_key: "townsperson")
+    game.players.create!(name: "Tess", role_key: "townsperson")
+    game.players.create!(name: "Tom", role_key: "townsperson")
+
+    post game_night_resolution_path(game), params: { targets: { "mafia" => levi.id, "doctor" => { healer.id => levi.id } } }
+    follow_redirect!
+    assert_select ".announce-card .announcement", text: game.t("events.quiet_night")
+    assert_select ".gm-notes .gm-notes-label", text: /Only you see this/
+    assert_select ".gm-notes .gm-note.is-save", text: /Levi was attacked, but protected\. Tell the table if your house rules announce saves\./
+    assert_select ".gm-notes .gm-note", count: 1
+    assert_no_match(/lucky/i, response.body)
+
+    # Nothing about the save reaches the TV.
+    get tv_path(@gm.username)
+    assert_no_match(/Levi was attacked|protected/i, response.body)
+
+    # A protection with no attack is its own note.
+    PhaseReopener.new(game.reload).reopen!
+    post game_night_resolution_path(game), params: { targets: { "mafia" => "", "doctor" => { healer.id => wolf.id } } }
+    follow_redirect!
+    assert_select ".gm-notes .gm-note.is-save", count: 0
+    assert_select ".gm-notes .gm-note", text: /Wolf was protected, but no one attacked them\./
+  end
+
+  test "in play, the table sits apart from the step forward, under its own heading" do
+    game = @gm.games.create!(name: "Apart", status: :day, day_number: 1)
+    3.times { |i| game.players.create!(name: "P#{i}", role_key: "townsperson") }
+    get game_path(game)
+    assert_select ".sticky-actions + .table-section, .sticky-actions ~ .table-section, form ~ .table-section, section ~ .table-section"
+    assert_select ".table-section .table-section-heading", text: /The table and fixes/
+    assert_select ".table-section .roster"
   end
 
   test "the vote starts everyone on Skip and lists themselves too" do
@@ -86,13 +125,30 @@ class GmGameTest < ActionDispatch::IntegrationTest
 
     get game_path(game)
     players.each do |voter|
-      assert_select "select[name='ballots[#{voter.id}]']" do
-        assert_select "option[value='']", "Skip"
-        assert_select "option[selected]", 0
-        assert_select "option[value='#{voter.id}']", "#{voter.name} (themselves)"
+      assert_select ".ballot-row[data-voter='#{voter.id}']" do
+        assert_select ".ballot-current", text: /Skip/
+        assert_select "input[type=radio][name='ballots[#{voter.id}]']", players.size + 1
+        assert_select "input[type=radio][name='ballots[#{voter.id}]'][value=''][checked]"
+        assert_select "input[type=radio][name='ballots[#{voter.id}]'][checked]", 1
+        assert_select ".target-tile:has(input[value='#{voter.id}']) .target-name", /\A#{voter.name}/
+        assert_select ".target-tile:has(input[value='#{voter.id}']) .target-self", "themselves"
       end
     end
     assert_select "[data-controller=vote-tally] .vote-tally"
+  end
+
+  test "a reopened vote shows each ballot's choice, with the face, on its button" do
+    game = @gm.games.create!(name: "Vote", flavor: "werewolf", status: :voting, day_number: 1)
+    ana, ben, = %w[Ana Ben Cleo].map { |name| game.players.create!(name: name, role_key: "townsperson") }
+    game.votes.create!(day_number: 1, voter_player: ana, target_player: ben)
+
+    get game_path(game)
+    assert_select ".ballot-row[data-voter='#{ana.id}']" do
+      assert_select ".ballot-current .player-avatar"
+      assert_select ".ballot-current .ballot-current-name", "Ben"
+      assert_select "input[name='ballots[#{ana.id}]'][value='#{ben.id}'][checked]"
+      assert_select "input[name='ballots[#{ana.id}]'][value=''][checked]", 0
+    end
   end
 
   test "a finished game can be played again with the same people, seats and phones" do

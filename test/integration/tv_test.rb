@@ -27,4 +27,41 @@ class TvTest < ActionDispatch::IntegrationTest
     moon = ApplicationController.helpers.icon(:moon)
     assert_includes css_select(".tv-phase-dawn").first.to_html, Nokogiri::HTML5.fragment(moon).to_html.strip[0, 40]
   end
+
+  test "the TV shows only the latest step's news, not the whole game's history" do
+    # Night 3: the fixtures already hold night 2's death and day 3's vote.
+    @game.update!(status: "night", day_number: 4, winning_team: nil, updated_at: Time.current)
+    @game.log_event!(event_type: "found_dead", description: "Bob was found dead.", public: true, phase: "night")
+    @game.log_event!(event_type: "found_dead", description: "Dee was found dead.", public: true, phase: "night")
+    @game.log_event!(event_type: "night_actions", description: "Secret GM note.", public: false, phase: "night")
+    @game.update!(status: "day")
+
+    get "/watch/grace"
+    assert_response :success
+    news = css_select(".tv-news").text
+    assert_match "Bob was found dead.", news
+    assert_match "Dee was found dead.", news
+    assert_no_match "Carol was found dead.", news, "night 2's news has gone"
+    assert_no_match "Alice was voted out", news, "day 3's vote has gone"
+    assert_no_match "Secret GM note", response.body
+  end
+
+  test "the join code stays on the TV while the game is going, and goes when it's over" do
+    @game.update!(status: "day", winning_team: nil, updated_at: Time.current)
+    get "/watch/grace"
+    assert_select ".tv-footer", text: /DNNR/
+    assert_select ".tv-footer", text: %r{/play}
+
+    @game.update!(status: "completed", winning_team: "town")
+    get "/watch/grace"
+    assert_select ".tv-footer", count: 0
+  end
+
+  test "revealed roles wear their team's colour: the bad team's is red" do
+    @game.touch
+    get "/watch/grace"
+    assert_response :success
+    assert_select ".tv-player .team-chip.team-mafia", text: Roles::REGISTRY.fetch("mafia").display_name(@game)
+    assert_select ".tv-player .team-chip.team-town", minimum: 1
+  end
 end
