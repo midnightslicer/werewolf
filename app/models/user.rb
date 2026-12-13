@@ -73,10 +73,25 @@ class User < ApplicationRecord
   # What the TV screen shows right now: the game in progress; else a
   # finished game's results for a while; else a game being set up, with
   # its join code, so players can join from their phones.
+  # The game the GM touched last, of those worth showing: one in play, one
+  # that ended within the hour, or one being set up today. So a new game
+  # (or the GM opening one still being set up) takes over the TV with its
+  # join code, even straight after another game's result.
   def tv_game
-    games.active.first ||
-      games.completed.where(updated_at: RESULTS_VISIBLE_FOR.ago..).order(updated_at: :desc).first ||
-      games.setup.where(updated_at: SETUP_VISIBLE_FOR.ago..).order(updated_at: :desc).first
+    games.active
+      .or(games.completed.where(updated_at: RESULTS_VISIBLE_FOR.ago..))
+      .or(games.setup.where(updated_at: SETUP_VISIBLE_FOR.ago..))
+      .order(updated_at: :desc, id: :desc).first
+  end
+
+  # Puts `game` on the TV and tells the phones on the game it replaces to
+  # look again: they move to the new game (PlaysController#show).
+  def show_on_tv(game, replacing: tv_game)
+    return if replacing == game
+
+    game.touch if game.setup? && tv_game != game
+    broadcast_tv
+    replacing&.send_phones_along
   end
 
   # Re-renders the TV for whatever tv_game is now, in the GM's language.

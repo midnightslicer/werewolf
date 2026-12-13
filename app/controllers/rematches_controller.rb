@@ -10,6 +10,7 @@ class RematchesController < GmController
       return
     end
 
+    on_tv = current_user.tv_game
     new_game = nil
     Game.transaction do
       new_game = current_user.games.create!(
@@ -19,8 +20,8 @@ class RematchesController < GmController
       )
       new_game.seat_players_from!(original)
     end
-    new_game.broadcast_tv
-    original.send_phones_along
+    current_user.show_on_tv(new_game, replacing: on_tv)
+    original.send_phones_along unless original == on_tv
 
     redirect_to new_game, notice: t("flash.rematches.created")
   end

@@ -9,7 +9,11 @@ class GamesController < GmController
     @past_games = current_user.games.completed.includes(:players).order(updated_at: :desc).limit(50)
   end
 
+  # Opening a game that's being set up puts it on the TV, so its join code
+  # is there for anyone who still needs it; unless another game is being
+  # played right now.
   def show
+    current_user.show_on_tv(@game) if @game.setup? && !current_user.tv_game&.active?
   end
 
   def new
@@ -22,13 +26,14 @@ class GamesController < GmController
     @game = current_user.games.new(game_params)
     # "Same people as last time": the GM's own game, or nobody.
     @previous = current_user.games.find_by(id: params[:bring_players_from].presence)
+    on_tv = current_user.tv_game
 
     saved = Game.transaction do
       @game.save && (@previous.nil? || @game.seat_players_from!(@previous) || true)
     end
     if saved
-      @game.broadcast_tv
-      @previous&.send_phones_along
+      current_user.show_on_tv(@game, replacing: on_tv)
+      @previous&.send_phones_along unless @previous == on_tv
       redirect_to @game, notice: t("flash.games.created", name: @game.name)
     else
       @previous = current_user.games.latest_with_players

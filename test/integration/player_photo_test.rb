@@ -9,6 +9,9 @@ class PlayerPhotoTest < ActionDispatch::IntegrationTest
   end
 
   test "the photo link doesn't change between page loads" do
+    # Just after a link window opens, so the next two hours stay inside it.
+    window = PlayerPhotosController::WINDOW.to_i
+    travel_to Time.zone.at(Time.current.to_i / window * window + 60)
     first = PlayerPhotosController.link_id(@player)
     travel 2.hours do
       assert_equal first, PlayerPhotosController.link_id(@player.reload)

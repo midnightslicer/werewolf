@@ -45,9 +45,10 @@ class PlaysController < ApplicationController
   end
 
   def show
-    # The game's over and the GM brought this phone's seat into a new game
-    # (a rematch, or "bring the people" on a new game): go there.
-    if @game.completed? && (next_game = next_game_for_phone)
+    # The GM has moved on to a new game: go there. To this phone's seat if
+    # it was brought along (a rematch, or "bring the people"), where it
+    # waits for the first night; otherwise to the join page.
+    if (next_game = next_game_for_phone)
       redirect_to play_path(next_game.join_code)
       return
     end
@@ -156,14 +157,17 @@ class PlaysController < ApplicationController
     @device_digest ||= Player.digest_device(device_token)
   end
 
-  # This GM's newer, unfinished game in which this phone holds a seat.
+  # This GM's newer, unfinished game in which this phone holds a seat; or,
+  # once this game is off the TV, the newer game the TV shows for joining.
   def next_game_for_phone
+    newer = @game.user.games.unfinished.where(created_at: @game.created_at..).where.not(id: @game.id)
     token = cookies.signed[DEVICE_COOKIE]
-    return if token.blank?
+    seated = token.present? &&
+      newer.joins(:players).where(players: { claim_digest: Player.digest_device(token) }).order(created_at: :desc).first
+    return seated if seated
 
-    @game.user.games.unfinished.where(created_at: @game.created_at..).where.not(id: @game.id)
-      .joins(:players).where(players: { claim_digest: Player.digest_device(token) })
-      .order(created_at: :desc).first
+    on_tv = @game.user.tv_game
+    on_tv if on_tv && on_tv != @game && on_tv.setup? && newer.exists?(on_tv.id)
   end
 
   # The newest unfinished game this phone holds a seat in.

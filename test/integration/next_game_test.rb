@@ -65,6 +65,62 @@ class NextGameTest < ActionDispatch::IntegrationTest
   end
 
   # Requests made with Ana's phone's cookie, in this session.
+  test "a new game takes the TV from the last game's result, with its join code" do
+    sign_in_as_gm
+    get "/watch/#{@gm.username}"
+    assert_select ".tv-phase-completed"
+
+    post games_path, params: { game: { name: "Second", flavor: "werewolf", role_reveal: "never" } }
+    second = @gm.games.find_by!(name: "Second")
+    get "/watch/#{@gm.username}"
+    assert_select ".tv-phase-completed", count: 0
+    assert_select ".tv-code", text: second.join_code
+  end
+
+  test "opening a game being set up puts it back on the TV" do
+    sign_in_as_gm
+    later = @gm.games.create!(name: "Later", flavor: "werewolf")
+    older = @gm.games.create!(name: "Older", flavor: "werewolf", updated_at: 1.hour.ago)
+    assert_equal later, @gm.tv_game
+
+    get game_path(older)
+    assert_equal older, @gm.reload.tv_game
+  end
+
+  test "opening a game being set up leaves a game in play on the TV" do
+    sign_in_as_gm
+    playing = @gm.games.create!(name: "Playing", flavor: "werewolf")
+    playing.update!(status: :night, day_number: 1)
+    waiting = @gm.games.create!(name: "Waiting", flavor: "werewolf", updated_at: 1.hour.ago)
+
+    get game_path(waiting)
+    assert_equal playing, @gm.reload.tv_game
+  end
+
+  test "a phone left out of the new game goes to its join page, and a seat there waits for night 1" do
+    sign_in_as_gm
+    post games_path, params: { game: { name: "Second", flavor: "werewolf", role_reveal: "never" } }
+    second = @gm.games.find_by!(name: "Second")
+
+    as_phone { get play_path(@game.join_code) }
+    assert_redirected_to play_path(second.join_code)
+
+    as_phone { post play_join_path(second.join_code), params: { player: { name: "Ana" } } }
+    as_phone { get play_path(second.join_code) }
+    assert_response :success
+    assert_includes response.body, I18n.t("plays.card.waiting")
+  end
+
+  test "a phone on a game still in play stays put while the GM opens another game's setup" do
+    @game.update!(status: :day, winning_team: nil)
+    sign_in_as_gm
+    waiting = @gm.games.create!(name: "Waiting", flavor: "werewolf", updated_at: 1.hour.ago)
+    get game_path(waiting)
+
+    as_phone { get play_path(@game.join_code) }
+    assert_response :success
+  end
+
   def as_phone
     cookies["device"] = @phone["device"]
     yield
