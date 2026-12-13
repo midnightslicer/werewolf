@@ -60,11 +60,12 @@
         </div>
         <div class="seat-actions">
           <% if editable %>
-            <%= form_with model: [ game, player ], class: "role-select-form" do |f| %>
+            <%= form_with model: [ game, player ], namespace: dom_id(player), class: "role-select-form",
+                  data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |f| %>
               <%= f.label :role_key, t("games.seat_list.role_for", name: player.name), class: "visually-hidden" %>
               <%= f.select :role_key,
                     options_for_select(Roles::REGISTRY.map { |key, role| [ role.display_name(game), key ] }, player.role_key),
-                    { include_blank: t("games.seat_list.no_role") }, onchange: "this.form.requestSubmit()" %>
+                    { include_blank: t("games.seat_list.no_role") } %>
             <% end %>
           <% end %>
           <%= render "games/player_menu", game: game, player: player, editable: editable %>

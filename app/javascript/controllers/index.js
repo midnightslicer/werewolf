@@ -51,3 +51,6 @@ application.register("role-card", RoleCardController)
 
 import ResyncController from "./resync_controller"
 application.register("resync", ResyncController)
+
+import AutoSubmitController from "./auto_submit_controller"
+application.register("auto-submit", AutoSubmitController)

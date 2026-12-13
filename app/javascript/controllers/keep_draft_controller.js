@@ -37,8 +37,18 @@ const isToggle = (el) => el instanceof HTMLInputElement && (el.type === "checkbo
 function edited(el) {
   if (!isField(el) || el.type === "hidden" || el.type === "file") return false
   if (isToggle(el)) return el.checked !== el.defaultChecked
-  if (el instanceof HTMLSelectElement) return [...el.options].some((o) => o.selected !== o.defaultSelected)
+  if (el instanceof HTMLSelectElement) return el.multiple
+    ? [...el.options].some((o) => o.selected !== o.defaultSelected)
+    : el.value !== renderedValue(el)
   return el.value !== el.defaultValue
+}
+
+// What a single select showed when rendered: the option marked selected,
+// or, with none marked, the first one (which the browser picks itself; it
+// isn't a choice the person made).
+function renderedValue(select) {
+  const marked = [...select.options].filter((o) => o.defaultSelected).pop()
+  return (marked || select.options[0])?.value ?? ""
 }
 
 // The refresh would put the field where the person already has it.

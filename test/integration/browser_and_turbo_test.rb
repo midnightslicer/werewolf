@@ -49,4 +49,26 @@ class BrowserAndTurboTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "details.user-menu[data-action~='pointerdown@document->menu#outside'][data-action~='turbo:before-cache@document->menu#reset']"
   end
+  # The content security policy blocks inline scripts, so an onchange="…"
+  # does nothing: the table's role menus once never saved a hand-picked role.
+  test "no view uses an inline event handler" do
+    offenders = Dir[Rails.root.join("app/views/**/*.erb")].select do |path|
+      File.read(path).match?(/\bon(change|click|submit|input|load)\s*[:=]/)
+    end
+    assert_empty offenders.map { |path| Pathname(path).relative_path_from(Rails.root).to_s }
+  end
+
+  # Morph refreshes match elements by id; seven selects sharing one id kept
+  # the dealt roles from showing until a reload.
+  test "the table's role menus each have their own id and send themselves" do
+    sign_in @gm
+    game = @gm.games.create!(name: "Ids", flavor: "werewolf")
+    %w[Ana Ben Cat].each { |name| game.players.create!(name: name, role_key: "townsperson") }
+    get game_path(game)
+
+    ids = css_select("form.role-select-form select").map { |select| select["id"] }
+    assert_equal 3, ids.size
+    assert_equal ids.uniq, ids
+    assert_select "form.role-select-form[data-action~='change->auto-submit#submit']", count: 3
+  end
 end
