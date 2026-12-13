@@ -1,0 +1,36 @@
+<%# One player's rare actions, tucked in a small menu so the row stays
+    calm: free their seat, and (in play) the GM's overrides. Setup adds
+    removing them. Locals: game, player, editable. %>
+<% overrides = !editable && game.active? %>
+<% if player.claimed? || editable || overrides %>
+  <details class="player-menu" data-controller="menu"
+           data-action="pointerdown@document->menu#outside keydown.esc@document->menu#close turbo:before-cache@document->menu#reset">
+    <summary class="btn btn-quiet btn-icon" aria-label="<%= t("games.player_menu.label", name: player.name) %>"><%= icon(:sliders) %></summary>
+    <div class="user-menu-panel player-menu-panel">
+      <div class="user-menu-header"><strong><%= player.name %></strong></div>
+      <% if overrides %>
+        <% if player.alive? %>
+          <%= button_to game_override_elimination_path(game), params: { player_id: player.id },
+                        form: { data: { turbo_confirm: t("games.player_menu.eliminate_confirm", name: player.name) } } do %><%= icon_label(:skull, t("games.player_menu.eliminate")) %><% end %>
+          <% if player.role_effects.include?(:silenced) %>
+            <%= button_to game_override_unsilence_path(game), params: { player_id: player.id } do %><%= icon_label(:message, t("games.player_menu.unsilence")) %><% end %>
+          <% else %>
+            <%= button_to game_override_silence_path(game), params: { player_id: player.id } do %><%= icon_label(:mic_off, t("games.player_menu.silence")) %><% end %>
+          <% end %>
+          <% if player.one_use_ability && !player.one_use_available? %>
+            <%= button_to game_override_restoration_path(game), params: { player_id: player.id } do %><%= icon_label(:refresh, t("games.player_menu.restore", ability: t("abilities.#{player.one_use_ability}"))) %><% end %>
+          <% end %>
+        <% else %>
+          <%= button_to game_override_revival_path(game), params: { player_id: player.id } do %><%= icon_label(:heart, t("games.player_menu.revive")) %><% end %>
+        <% end %>
+      <% end %>
+      <% if player.claimed? %>
+        <%= button_to claim_game_player_path(game, player), method: :delete,
+                      form: { data: { turbo_confirm: t("games.player_menu.free_confirm", name: player.name) } } do %><%= icon_label(:smartphone, t("games.player_menu.free")) %><% end %>
+      <% end %>
+      <% if editable %>
+        <%= button_to game_player_path(game, player), method: :delete do %><%= icon_label(:trash, t("games.player_menu.remove")) %><% end %>
+      <% end %>
+    </div>
+  </details>
+<% end %>

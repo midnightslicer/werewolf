@@ -1,0 +1,8 @@
+<% content_for :title, "Invite someone" %>
+<%= render "admin/tabs" %>
+<h1>Invite someone</h1>
+<p class="page-intro">They get an account of their own, to run games for their table.</p>
+
+<div class="form-card">
+  <%= render "shared/invitation_form", invitation: @invitation, url: admin_invitations_path, cancel: admin_invitations_path %>
+</div>

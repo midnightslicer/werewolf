@@ -1,0 +1,14 @@
+# What's new, newest first: what people read in the "What's new" popup and
+# from the version number on the account page (AppVersion). Plain words,
+# one change per line, the way you'd say it at the table. date is optional.
+- version: "1.0"
+  date: 2026-12-13
+  changes:
+    - "Werewolf is the old Mafia app, rebuilt. Every game is Werewolf or Mafia: same rules, different names. Pick when you make the game."
+    - "Players join on their phones: they go to the address on the TV, type the four-letter code and tap their name. Their phone shows their role and its rules, and only theirs."
+    - "Put the TV on your /watch address and run the whole game from your phone."
+    - "Skip counts: everyone starts on Skip, and if Skip has as many votes as anyone, no one goes out."
+    - "Anyone can vote for themselves."
+    - "Put people in the order they sit: drag them, or on a phone tap them going round the table."
+    - "The night screen calls the roles in the same order every night, and says whether a role was voted out or killed."
+    - "Photos for players and for your account."

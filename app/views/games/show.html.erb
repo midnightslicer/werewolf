@@ -1,0 +1,29 @@
+<% content_for :title, @game.name %>
+<%# Live: players joining from their phones, or the game moved on from
+    another device, refresh this page in place (Game#broadcast_to_gm). %>
+<%= turbo_stream_from @game, :gm %>
+<div class="page-header">
+  <div>
+    <h1><%= @game.name %></h1>
+    <p class="meta-line"><%= phase_chip(@game) %>
+      <span><%= t("games.flavor_names.#{@game.flavor}") %></span>
+      <% unless @game.setup? || @game.completed? %><span>· <%= t(".day", day: @game.day_number) %></span><% end %>
+    </p>
+  </div>
+  <div class="header-actions">
+    <%= link_to tv_path(@game.user.username), class: "btn btn-quiet btn-small", target: "_blank", rel: "noopener" do %><%= icon_label(:tv, t(".tv")) %><% end %>
+    <% unless @game.completed? %>
+      <%= link_to edit_game_path(@game), class: "btn btn-quiet btn-small" do %><%= icon_label(:sliders, t(".settings")) %><% end %>
+    <% end %>
+  </div>
+</div>
+
+<%= render "games/#{@game.status}", game: @game %>
+
+<% unless @game.setup? %>
+  <% unless @game.completed? %>
+    <%= render "games/roster", game: @game %>
+    <%= render "games/gm_tools", game: @game %>
+  <% end %>
+  <%= render "games/event_log", game: @game %>
+<% end %>

@@ -1,0 +1,33 @@
+<% content_for :title, t(".title") %>
+<div class="play-intro">
+  <h1><%= t(".heading") %></h1>
+  <p class="page-intro"><%= t(".intro") %></p>
+</div>
+<% if @recent %>
+  <div class="invite-banner">
+    <span class="banner-icon"><%= icon(:layers) %></span>
+    <div>
+      <strong><%= t(".back_heading", name: @recent.name) %></strong>
+      <p><%= t(".back_body") %></p>
+    </div>
+    <div class="invite-actions">
+      <%= link_to play_path(@recent.join_code), class: "btn btn-primary" do %><%= icon_label(:arrow_right, t(".back_button")) %><% end %>
+    </div>
+  </div>
+<% end %>
+<div class="form-card">
+  <%= form_with url: find_play_path, method: :post do |f| %>
+    <div class="form-field">
+      <%= f.label :code, t(".code_label") %>
+      <%= f.text_field :code, value: params[:code], required: true, maxlength: 4, minlength: 4,
+                       autocomplete: "off", autocapitalize: "characters", autocorrect: "off", spellcheck: false,
+                       inputmode: "text", pattern: "[A-Za-z]{4}", class: "join-code-input", autofocus: @recent.nil?,
+                       placeholder: "ABCD", "aria-describedby": "code-hint" %>
+      <small id="code-hint"><%= t(".code_hint") %></small>
+    </div>
+    <div class="form-actions">
+      <%= f.button type: "submit", class: "btn btn-primary btn-block" do %><%= icon_label(:arrow_right, t(".join")) %><% end %>
+    </div>
+  <% end %>
+</div>
+<p class="play-footnote"><%= t(".gm_hint_html", link: link_to(t(".gm_link"), new_user_session_path)) %></p>

@@ -1,0 +1,10 @@
+<% content_for :title, "Invitation" %>
+<%= render "admin/tabs" %>
+<h1>Invitation for <%= @invitation.email.presence || "someone new" %></h1>
+
+<%= render "shared/invitation_link", invitation: @invitation, join_url: @join_url, resend_url: resend_admin_invitation_path(@invitation) %>
+
+<div class="form-actions">
+  <%= link_to new_admin_invitation_path, class: "btn btn-primary" do %><%= icon_label(:user_plus, "Invite someone else") %><% end %>
+  <%= link_to "All invitations", admin_invitations_path, class: "btn btn-quiet" %>
+</div>

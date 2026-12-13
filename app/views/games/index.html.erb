@@ -1,0 +1,71 @@
+<% content_for :title, t(".title") %>
+<div class="page-header">
+  <h1><%= t(".title") %></h1>
+  <div class="header-actions">
+    <%= link_to new_game_path, class: "btn btn-primary" do %><%= icon_label(:plus, t(".new_game")) %><% end %>
+  </div>
+</div>
+
+<%# The TV address, said once where it's easy to find. %>
+<div class="invite-banner tv-banner">
+  <span class="banner-icon"><%= icon(:tv) %></span>
+  <div>
+    <strong><%= t(".tv_heading") %></strong>
+    <p><%= t(".tv_body_html", address: tag.code(tv_address(current_user))) %></p>
+  </div>
+  <div class="invite-actions">
+    <%= link_to tv_path(current_user.username), class: "btn btn-quiet btn-small", target: "_blank", rel: "noopener" do %><%= icon_label(:external, t(".tv_open")) %><% end %>
+  </div>
+</div>
+
+<% if @active_games.none? && @past_games.none? %>
+  <div class="empty-state">
+    <%= icon(:moon) %>
+    <p><%= t(".empty") %></p>
+    <%= link_to new_game_path, class: "btn btn-primary" do %><%= icon_label(:plus, t(".empty_button")) %><% end %>
+  </div>
+<% end %>
+
+<% if @active_games.any? %>
+  <h2 class="section-title"><%= icon(:play) %><%= t(".active") %></h2>
+  <div class="dashboard-grid">
+    <% @active_games.each do |game| %>
+      <article class="person-card game-card">
+        <div class="person-identity">
+          <div class="person-meta">
+            <%= link_to game.name, game, class: "person-name card-link" %>
+            <span class="meta-line"><%= phase_chip(game) %>
+              <% unless game.setup? %><span><%= t(".day", day: game.day_number) %></span><% end %>
+            </span>
+          </div>
+        </div>
+        <p class="meta-line">
+          <%= icon(:users) %><%= t(".players", count: game.players.size) %>
+          · <%= t("games.flavor_names.#{game.flavor}") %>
+          <% if game.setup? %> · <%= t(".code", code: game.join_code) %><% end %>
+        </p>
+      </article>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @past_games.any? %>
+  <h2 class="section-title"><%= icon(:trophy) %><%= t(".past") %></h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><%= t(".name") %></th><th><%= t(".winner") %></th><th><%= t(".days") %></th><th><%= t(".players_heading") %></th></tr>
+      </thead>
+      <tbody>
+        <% @past_games.each do |game| %>
+          <tr>
+            <td><%= link_to game.name, game %><br><small><%= l(game.updated_at.to_date, format: :long) %></small></td>
+            <td><%= game.winning_team_name || t(".no_winner") %></td>
+            <td><%= game.day_number %></td>
+            <td><%= game.players.size %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

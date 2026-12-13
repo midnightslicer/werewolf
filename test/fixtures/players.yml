@@ -1,0 +1,24 @@
+alice:
+  game: dinner_party
+  seat_number: 1
+  name: Alice
+  role_key: mafia
+  alive: false
+  eliminated_how: day_vote
+  eliminated_on_day: 3
+
+bob:
+  game: dinner_party
+  seat_number: 2
+  name: Bob
+  role_key: doctor
+  alive: true
+
+carol:
+  game: dinner_party
+  seat_number: 3
+  name: Carol
+  role_key: townsperson
+  alive: false
+  eliminated_how: night_kill
+  eliminated_on_day: 2

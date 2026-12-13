@@ -1,0 +1,19 @@
+<%# Everything that happened, GM-only details included, by day. Open at
+    the end of the game, for settling "wait, who died night 2?". Locals: game. %>
+<details class="form-card event-log" <%= "open" if game.completed? %>>
+  <summary><h3><%= icon(:list) %><%= t(".heading") %></h3> <small><%= t(".gm_only") %></small></summary>
+  <% game.game_events.chronological.chunk_while { |a, b| a.day_number == b.day_number }.each do |day_events| %>
+    <h4 class="event-log-day"><%= t(".day_label", day: day_events.first.day_number) %></h4>
+    <ul class="event-list">
+      <% day_events.each do |event| %>
+        <li class="<%= event.public? ? "is-public" : "is-secret" %>">
+          <span class="event-phase"><%= t("phases.#{event.phase}") if event.phase %></span>
+          <span class="event-text"><%= event.description %></span>
+          <span class="event-visibility" title="<%= event.public? ? t(".public_hint") : t(".secret_hint") %>">
+            <%= icon(event.public? ? :tv : :lock, label: event.public? ? t(".public") : t(".secret")) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</details>

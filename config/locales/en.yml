@@ -1,0 +1,700 @@
+# Werewolf's words. Two kinds:
+#
+#   - Most keys are the app's own (pages, buttons, flashes).
+#   - Game words (roles, teams, winners, announcements) differ by the game's
+#     flavor. Game#t looks for flavors.<flavor>.<key> first, then <key>.
+#     The plain keys are a Mafia game's words; flavors.werewolf has a
+#     werewolf game's. A word both flavors share needs no override.
+#
+# Keep config/locales/es.yml in step: test/i18n_completeness_test.rb fails
+# when the two files have different keys.
+en:
+  language_name: English
+
+  date:
+    formats:
+      long: "%B %-d, %Y"
+
+  activerecord:
+    attributes:
+      game:
+        name: Game name
+        flavor: Werewolf or Mafia
+      player:
+        name: Name
+        photo: Photo
+        role_key: Role
+      user:
+        first_name: First name
+        last_name: Last name
+        username: TV address
+        avatar: Photo
+    errors:
+      models:
+        game:
+          another_active_game: Another of your games is still being played. End it before starting this one.
+          attributes:
+            flavor:
+              fixed: can't change once the game has started
+        player:
+          attributes:
+            name:
+              taken_at_table: "is already at this table. Add a last initial to tell them apart."
+
+  common:
+    never_mind: Never mind
+
+  nav:
+    pages: Pages
+    games: Games
+    new_game: New game
+    tv: TV
+    account: Account
+    account_menu: "Account menu for %{name}"
+    your_account: Your account
+    admin: Admin
+    sign_out: Sign out
+
+  name_fields:
+    first: First name
+    last: Last name
+    example: "e.g. %{name}"
+    last_hint: Last name is optional. Most places show just your first name.
+
+  color_picker:
+    label: Color
+    custom: Custom color
+    hex: Hex value
+
+  photo_picker:
+    label: Photo
+    choose: Choose a photo
+    change: Change photo
+    remove: Remove photo
+    hint: You can crop it first. It's shrunk on your phone, so big photos are fine.
+    crop_title: Crop the photo
+    crop_hint: Drag to move it, zoom to fit. The circle is what everyone sees.
+    crop_area: Photo crop area. Arrow keys move it, plus and minus zoom.
+    zoom: Zoom
+    use: Use photo
+    never_mind: Never mind
+    unreadable: That file couldn't be read as a picture. Try a JPEG or PNG.
+
+  phases:
+    setup: Setting up
+    night: Night
+    dawn: Dawn
+    day: Day
+    voting: Voting
+    completed: Over
+
+  # --- Game words: a Mafia game's (flavors.werewolf below has a werewolf game's)
+  teams:
+    town: The town
+    mafia: The Mafia
+    neutral: On their own
+
+  winners:
+    town: The town
+    mafia: The Mafia
+    jester: The Jester
+
+  roles:
+    townsperson:
+      name: Townsperson
+      rules: |-
+        You have no power at night. By day, talk, watch and vote: find the Mafia and vote them out.
+
+        You win with the town, once every member of the Mafia is out.
+    mafia:
+      name: Mafia
+      night_prompt: Who do the Mafia kill?
+      summary: The Mafia went after %{name}.
+      summary_none: The Mafia went after no one.
+      rules: |-
+        Each night the Mafia wake up together and choose one person to kill. By day, blend in with the town and steer the vote away from yourselves.
+
+        You win with the Mafia, once there are as many of you as everyone else.
+    doctor:
+      name: Doctor
+      night_prompt: Who does the Doctor protect?
+      summary: The Doctor protected %{name}.
+      summary_none: The Doctor protected no one.
+      rules: |-
+        Each night, choose one person to protect (it can be you). If they're attacked that night, they survive.
+
+        You win with the town.
+    investigator:
+      name: Investigator
+      night_prompt: "Who does the Investigator look into? Tell them quietly: Mafia, or not."
+      summary: The Investigator looked into %{name}.
+      summary_none: The Investigator looked into no one.
+      rules: |-
+        Each night, choose one person. The game master quietly tells you whether they're in the Mafia. Use what you learn, but careful: the Mafia will want you gone.
+
+        You win with the town.
+    jester:
+      name: Jester
+      rules: |-
+        You're on your own. You win, and the game ends, if the town votes you out. Act suspicious enough to get voted out, but not so much that they see through it.
+
+        If you're killed at night, you just lose.
+    boxer:
+      name: Boxer
+      night_prompt: Who does the Boxer punch?
+      summary: The Boxer punched %{name}.
+      summary_none: The Boxer punched no one.
+      punched_announcement: "%{name} was punched in the night and can't speak today. They can still vote by pointing."
+      rules: |-
+        Each night, choose one person to punch. They can't speak the next day, though they can still vote by pointing.
+
+        You win with the town.
+    grandma:
+      name: Grandma
+      shot_visitor: "%{grandma} shot %{visitor} with her shotgun. It's empty now."
+      rules: |-
+        You have no power at night, but there's a shotgun by your door. The first person to visit you at night, for any reason, is shot, and whatever they came to do fails. One shot, then you're an ordinary townsperson.
+
+        You win with the town.
+    bomb:
+      name: Bomb
+      exploded: "%{bomb} exploded. %{visitor} touched them and was caught in the blast."
+      rules: |-
+        You have no power at night. Anyone who visits you at night, for any reason, sets you off: you both die, and whatever they came to do fails.
+
+        You win with the town.
+    veteran:
+      name: Veteran
+      defense_announcement: Someone picked a fight with a veteran last night and lost. They're too beaten up to speak today.
+      rules: |-
+        You have no power at night. If the Mafia come for you, you fight them off: you survive, and whoever came is too beaten up to speak the next day.
+
+        You win with the town.
+    vigilante:
+      name: Vigilante
+      night_prompt: "Who does the Vigilante shoot? One bullet for the whole game: pick No one to save it."
+      summary: The Vigilante shot %{name}. The bullet is spent.
+      summary_none: The Vigilante held their fire.
+      rules: |-
+        You have one bullet for the whole game. On any night, you can shoot one person. Choose carefully: it could hit anyone.
+
+        You win with the town.
+    silencer:
+      name: Silencer
+      night_prompt: Who does the Silencer silence?
+      summary: The Silencer silenced %{name}.
+      summary_none: The Silencer silenced no one.
+      action_blocked: "%{name} was silenced. Their night action failed."
+      rules: |-
+        You're with the Mafia. Each night, choose one person: whatever they do that night fails.
+
+        You win with the Mafia.
+    mayor:
+      name: Mayor
+      decree_checkbox: Mayor's decree (once a game)
+      decree_announcement: "By the Mayor's decree, %{name} is out."
+      rules: |-
+        You have no power at night. Once in the game, during a vote, you can call a decree: whoever you vote for goes out, whatever the count.
+
+        You win with the town.
+
+  events:
+    game_started: Night falls on the town.
+    quiet_night: The sun rises. Everyone made it through the night.
+    player_saved: The sun rises. Everyone made it through the night. Someone was very lucky.
+    found_dead: "%{name} was found dead."
+    role_reveal: "Their role: %{role}."
+    voted_out:
+      one: "The town voted %{name} out, with 1 vote."
+      other: "The town voted %{name} out, with %{count} votes."
+    no_decision: Everyone skipped. No one was voted out.
+    skipped:
+      one: Skip won with 1 vote. No one was voted out.
+      other: Skip won with %{count} votes. No one was voted out.
+    tie: The vote was a tie. No one was voted out.
+    gm_removed: "%{name} left the game."
+    gm_revived: "%{name} is back in the game."
+    gm_silenced: "The game master silenced %{name}."
+    gm_unsilenced: "The game master let %{name} speak again."
+    gm_restored: "The game master gave %{name} back their one-use power."
+    game_over: "The game is over. %{team} won!"
+    game_ended_by_gm: The game master ended the game.
+
+  setup_warnings:
+    no_mafia: There's no Mafia in this deal, so the town has nothing to fear.
+    mafia_majority: The Mafia (%{count}) are at least half the table, so they'd win straight away.
+
+  flavors:
+    werewolf:
+      teams:
+        town: The village
+        mafia: The werewolves
+      winners:
+        town: The village
+        mafia: The werewolves
+        jester: The Fool
+      roles:
+        townsperson:
+          name: Villager
+          rules: |-
+            You have no power at night. By day, talk, watch and vote: find the werewolves and vote them out.
+
+            You win with the village, once every werewolf is out.
+        mafia:
+          name: Werewolf
+          night_prompt: Who do the werewolves attack?
+          summary: The werewolves went after %{name}.
+          summary_none: The werewolves went after no one.
+          rules: |-
+            Each night the werewolves wake up together and choose one person to attack. By day, blend in with the village and steer the vote away from yourselves.
+
+            You win with the werewolves, once there are as many of you as everyone else.
+        doctor:
+          name: Healer
+          night_prompt: Who does the Healer protect?
+          summary: The Healer protected %{name}.
+          summary_none: The Healer protected no one.
+          rules: |-
+            Each night, choose one person to protect (it can be you). If they're attacked that night, they survive.
+
+            You win with the village.
+        investigator:
+          name: Seer
+          night_prompt: "Who does the Seer look at? Tell them quietly: werewolf, or not."
+          summary: The Seer looked at %{name}.
+          summary_none: The Seer looked at no one.
+          rules: |-
+            Each night, choose one person. The game master quietly tells you whether they're a werewolf. Use what you learn, but careful: the werewolves will want you gone.
+
+            You win with the village.
+        jester:
+          name: Fool
+          rules: |-
+            You're on your own. You win, and the game ends, if the village votes you out. Act suspicious enough to get voted out, but not so much that they see through it.
+
+            If you're attacked at night, you just lose.
+        boxer:
+          name: Brawler
+          night_prompt: Who does the Brawler punch?
+          summary: The Brawler punched %{name}.
+          summary_none: The Brawler punched no one.
+          punched_announcement: "%{name} was punched in the night and can't speak today. They can still vote by pointing."
+          rules: |-
+            Each night, choose one person to punch. They can't speak the next day, though they can still vote by pointing.
+
+            You win with the village.
+        grandma:
+          shot_visitor: "%{grandma} shot %{visitor} with her shotgun. It's empty now."
+          rules: |-
+            You have no power at night, but there's a shotgun by your door, in case a wolf comes knocking. The first person to visit you at night, for any reason, is shot, and whatever they came to do fails. One shot, then you're an ordinary villager.
+
+            You win with the village.
+        bomb:
+          name: Alchemist
+          exploded: "%{bomb}'s potions exploded. %{visitor} came calling and was caught in the blast."
+          rules: |-
+            You have no power at night, but your house is full of unstable potions. Anyone who visits you at night, for any reason, sets them off: you both die, and whatever they came to do fails.
+
+            You win with the village.
+        veteran:
+          name: Blacksmith
+          defense_announcement: Someone picked a fight with the blacksmith last night and lost. They're too beaten up to speak today.
+          rules: |-
+            You have no power at night. If the werewolves come for you, you fight them off with your hammer: you survive, and whoever came is too beaten up to speak the next day.
+
+            You win with the village.
+        vigilante:
+          name: Hunter
+          night_prompt: "Who does the Hunter shoot? One silver bullet for the whole game: pick No one to save it."
+          summary: The Hunter shot %{name}. The silver bullet is spent.
+          summary_none: The Hunter held their fire.
+          rules: |-
+            You have one silver bullet for the whole game. On any night, you can shoot one person. Choose carefully: it could hit anyone.
+
+            You win with the village.
+        silencer:
+          name: Hexer
+          night_prompt: Who does the Hexer hex?
+          summary: The Hexer hexed %{name}.
+          summary_none: The Hexer hexed no one.
+          action_blocked: "%{name} was hexed. Their night action failed."
+          rules: |-
+            You're with the werewolves. Each night, choose one person to hex: whatever they do that night fails.
+
+            You win with the werewolves.
+        mayor:
+          rules: |-
+            You have no power at night. Once in the game, during a vote, you can call a decree: whoever you vote for goes out, whatever the count.
+
+            You win with the village.
+      events:
+        game_started: Night falls on the village.
+        voted_out:
+          one: "The village voted %{name} out, with 1 vote."
+          other: "The village voted %{name} out, with %{count} votes."
+      setup_warnings:
+        no_mafia: There are no werewolves in this deal, so the village has nothing to fear.
+        mafia_majority: The werewolves (%{count}) are at least half the table, so they'd win straight away.
+
+  effects:
+    silenced: Can't speak
+
+  abilities:
+    shot: One shot
+    decree: Decree
+
+  players:
+    survived: Survived
+    died_night_kill: "Killed night %{day}"
+    died_day_vote: "Voted out day %{day}"
+    died_gm_override: "Left day %{day}"
+
+  resolvers:
+    night:
+      not_night_phase: It isn't night in this game, so nothing was changed.
+    vote:
+      not_voting_phase: This game isn't voting right now, so nothing was changed.
+    reopen:
+      nothing_during_setup: There's nothing to undo while setting up.
+      night_one: Night 1 has nothing before it to undo.
+      unknown_ending: Couldn't tell which step ended the game, so nothing was changed.
+      night_name: night %{day}
+      day_name: day %{day}
+      voting_name: the vote on day %{day}
+
+  flash:
+    games:
+      created: "%{name} is ready. Add the players, or let them join from their phones."
+      updated: Game settings saved.
+      deleted: "Deleted %{name}."
+      cannot_delete_active: A game being played can't be deleted. End it first.
+    players:
+      setup_only_add: People can only be added while setting up.
+      setup_only_change: Roles can only be changed while setting up.
+      setup_only_remove: People can only be removed while setting up. To take someone out of a game, use the menu next to their name.
+      joined: "%{name} is at the table."
+      role_set: "%{name} is now %{role}."
+      unassigned: without a role
+      removed: "Took %{name} off the table."
+      unclaimed: "Freed %{name}'s seat. Their phone no longer shows their role; another phone can take the seat."
+    seatings:
+      saved: Seat order saved.
+    role_assignments:
+      setup_only: Roles can only be dealt while setting up.
+      count_mismatch: The deal has %{total} cards, but there are %{expected} people at the table. Nothing was dealt.
+      dealt: Roles dealt. Everyone's phone shows their role now.
+    game_starts:
+      already_started: This game has already started.
+      another_active: Another of your games is still being played. End it before starting this one.
+      need_players: You need at least 3 people to play.
+      need_roles: Everyone needs a role before the game can start.
+      started: Night 1 has begun. The TV is following the game.
+    game_endings:
+      ended: Game ended. Start a new one whenever you're ready.
+      not_active: Only a game being played can be ended.
+    night_resolutions:
+      resolved: The night is over. Read out what happened, then start the day.
+    phase_advances:
+      night_ended_game: The night ended the game.
+      day_begins: Day %{day} has begun.
+      voting_open: Voting is open.
+      nothing: There's no next step from here.
+    vote_resolutions:
+      vote_ended_game: The vote ended the game.
+      resolved: The vote is in. Night %{day} falls.
+    override_eliminations:
+      active_only: That's only for a game being played.
+      pick_living: Pick someone still in the game.
+      eliminated: "%{name} is out of the game."
+    override_revivals:
+      active_only: That's only for a game being played.
+      pick_eliminated: Pick someone who's out.
+      revived: "%{name} is back in the game."
+    override_silences:
+      active_only: That's only for a game being played.
+      pick_living: Pick someone still in the game.
+      silenced: "%{name} can't speak until night falls."
+    override_unsilences:
+      active_only: That's only for a game being played.
+      pick_living: Pick someone still in the game.
+      unsilenced: "%{name} can speak again."
+    override_restorations:
+      active_only: That's only for a game being played.
+      pick_one_use: Pick someone whose role has a one-use power.
+      not_spent: "%{name} hasn't used their one-use power yet."
+      restored: "%{name} has their one-use power back."
+    phase_reopens:
+      reopened: Back to %{phase}. What was entered is still there; fix what's wrong and carry on.
+    rematches:
+      created: New game, same people in the same seats. Deal the roles when you're ready.
+      not_completed: Only a finished game can be played again.
+
+  games:
+    flavor_names:
+      werewolf: Werewolf
+      mafia: Mafia
+    form:
+      name_label: Game name
+      flavor_legend: Werewolf or Mafia?
+      flavor_hint: Same rules, different names. You can change it until the game starts.
+      flavor_hints:
+        werewolf: A village, werewolves, a Seer and a Healer.
+        mafia: A town, the Mafia, an Investigator and a Doctor.
+      role_reveal_legend: When someone's out, does the TV show their role?
+      role_reveal_hint: Players' own phones always show only their own role.
+      role_reveal_options:
+        never: Never, until the game is over
+        on_death: Yes, whenever someone's out
+        on_vote: Only when they're voted out
+    index:
+      title: Your games
+      new_game: New game
+      tv_heading: The TV screen
+      tv_body_html: "On the TV's browser, go to %{address}. No sign-in needed: it follows your game by itself."
+      tv_open: Open it here
+      empty: No games yet. Start one, put the TV on, and run it from your phone.
+      empty_button: Start a game
+      active: Going now
+      past: Played before
+      day: Day %{day}
+      players:
+        one: 1 player
+        other: "%{count} players"
+      code: Code %{code}
+      name: Game
+      winner: Won
+      days: Days
+      players_heading: Players
+      no_winner: Ended early
+    new:
+      title: New game
+      intro: A name for the TV, and which game you're playing. People can join from their phones once it's made.
+      default_name: "%{day} night"
+      submit: Make the game
+    edit:
+      title: Settings · %{name}
+      heading: Game settings
+      save: Save settings
+      end_heading: End this game
+      end_hint: Ends it without a winner, so you can start another. You can undo it from the game.
+      end: End the game
+      end_confirm: "End %{name} now? No one wins. You can undo it from the game."
+      delete_heading: Delete this game
+      delete_hint: Deletes the game and everything that happened in it. This can't be undone.
+      delete: Delete the game
+      delete_confirm: "Delete %{name}? This can't be undone."
+    show:
+      day: Day %{day}
+      tv: TV
+      settings: Settings
+    setup:
+      join_heading: Players join on their phones
+      join_body_html: "They go to %{address} and type %{code}. They can tap their name, or add themselves with a photo. It's on the TV too."
+      players_heading:
+        zero: At the table
+        one: At the table (1)
+        other: At the table (%{count})
+      seat_hint: In seat order, going round the table. Everything follows it, from the night to the vote.
+      no_players: Nobody yet. Add people here, or have them join from their phones.
+      add_label: Name
+      add_placeholder: Add someone by name
+      add: Add
+      deal_heading: Deal the roles
+      add_at_least: Add at least 3 people to build the deck.
+      deck_hint: One card per person. Choose the special roles, then fill the rest.
+      deck_full: The deck is ready to deal
+      slots_left:
+        one: 1 card to choose
+        other: "%{count} cards to choose"
+      fill_rest: Fill the rest
+      reset_suggested: Back to suggested
+      add_role: Add a %{role}
+      remove_role: Take a %{role} out
+      deal_button: Deal the roles
+      redeal_button: Deal again
+      start_heading: Start the game
+      need_players: You need at least 3 people to play.
+      need_roles: Deal the roles to start.
+      ready: Everyone has a role. Starting begins night 1, and the TV follows along.
+      start_button: Start night 1
+    seat_list:
+      tap_order: Tap in seat order
+      tap_first: Tap whoever sits in seat 1.
+      tap_next: "Now tap whoever sits in seat %{seat}."
+      tap_save: Save seat order
+      move: "Move %{name} (use the arrow keys)"
+      drag: Drag to change seats
+      moved: "%{name} moved to seat %{seat} of %{total}."
+      save_failed: Couldn't save that order. Reloading…
+      on_phone: On their phone
+      on_phone_hint: Their phone shows their role.
+      role_for: "Role for %{name}"
+      no_role: No role yet
+    player_menu:
+      label: "Options for %{name}"
+      eliminate: Take them out
+      eliminate_confirm: "Take %{name} out of the game? The table isn't told why."
+      revive: Bring them back in
+      silence: They can't speak today
+      unsilence: Let them speak
+      restore: "Give back %{ability}"
+      free: Free their seat
+      free_confirm: "Free %{name}'s seat? Their phone stops showing their role, and another phone can take the seat."
+      remove: Take them off the table
+    night:
+      heading: Night %{day}
+      hint: Call each role in turn and tap who they choose.
+      holders: "Awake: %{names}"
+      solo_prompt: "%{prompt} (%{name})"
+      no_target: No one
+      spent: Has used their one-use power. Call them anyway, so no one can tell.
+      gone_night_kill: "%{name} was killed on night %{day}."
+      gone_day_vote: "%{name} was voted out on day %{day}."
+      gone_gm_override: "%{name} left on day %{day}."
+      gone_revealed: Everyone saw their role, so there's no need to call it.
+      gone_secret: Their role is still secret, so keep calling it as if they were here.
+      nobody_acts: Nobody left acts at night. Go straight to morning.
+      resolve: Morning comes
+    dawn:
+      heading: Dawn of day %{day}
+      hint: The TV still shows the night. Read this out, then start the day.
+      read_out: Read out
+      protected_hint: "Just for you: %{names} was protected tonight."
+      silenced_hint: "Just for you: %{names} can't speak today. Say so, but not why."
+      begin_day: Start the day
+    day:
+      heading: Day %{day}
+      hint: Let the table talk. Open the vote when they're ready.
+      open_voting: Open the vote
+    voting:
+      heading: The vote on day %{day}
+      hint: Pick who each person votes for. Everyone starts on Skip, and Skip counts too.
+      skip: Skip
+      self: "%{name} (themselves)"
+      tally_out: "%{name} goes out."
+      tally_nobody: Skip has as many votes or more, so no one goes out.
+      tally_tie: It's a tie, so no one goes out.
+      tally_empty: Everyone skipped, so no one goes out.
+      tally_decree: "By decree, %{name} goes out."
+      resolve: Count the votes
+    completed:
+      wins: "%{team} won!"
+      ended_early: The game ended early. No one won.
+      ended_on: It ended on day %{day}.
+      reveal_heading: Everyone's role
+      rematch_heading: Play again?
+      rematch_hint: A new game with the same people in the same seats. Their phones stay joined.
+      rematch_button: New game, same people
+      reopen: Undo the ending
+      reopen_confirm: Undo how the game ended? It goes back to the last step, with what was entered still there.
+    roster:
+      heading:
+        one: "At the table (%{count} of %{total} still in)"
+        other: "At the table (%{count} of %{total} still in)"
+      gm_only_hint: Only you see these roles.
+    gm_tools:
+      heading: Made a mistake?
+      reopen_hint: Go back one step (the last night or vote), with what was entered still there.
+      reopen: Undo the last step
+      reopen_confirm: Undo the last step? Anyone it took out comes back, and what was entered is kept for you to fix.
+    event_log:
+      heading: What happened
+      gm_only: Including what only you know
+      day_label: Day %{day}
+      public: Shown on the TV
+      public_hint: The table saw this.
+      secret: Only you
+      secret_hint: Only you see this.
+
+  tvs:
+    show:
+      title: "%{name}'s table"
+    screen:
+      idle_title: Waiting for the next game
+      idle_body: "This screen follows %{name}'s games by itself. Leave it open."
+      join_heading: Join on your phone
+      join_go: Go to
+      join_type: and type
+      code_label: "Code: %{code}"
+      at_the_table:
+        one: 1 at the table
+        other: "%{count} at the table"
+      day: Day %{day}
+      phase:
+        night: Night
+        dawn: Night
+        day: Day
+        voting: Voting
+      wins: "%{team} won!"
+      ended_early: The game ended early
+      out: Out
+
+  plays:
+    new:
+      title: Join a game
+      heading: Join a game
+      intro: Type the four letters on the TV, or ask whoever's running the game.
+      code_label: Game code
+      code_hint: Four letters, like KQWX.
+      join: Join
+      back_heading: "You're in %{name}"
+      back_body: Your role is waiting.
+      back_button: See my role
+      gm_hint_html: "Running the game? %{link}."
+      gm_link: Sign in
+    show:
+      code: Code %{code}
+      who_heading: Which one is you?
+      who_intro: Tap your name, and your phone will show your role. Only yours.
+      thats_me: That's me
+      all_taken: Everyone at this table already has a phone. Ask the game master if your seat needs freeing.
+      not_listed: Not on the list?
+      add_heading: Add yourself
+      name_label: Your name
+      name_hint: The name everyone calls you, so it's easy to spot on the TV.
+      photo_label: A photo (optional)
+      photo_hint: For the TV. It's shrunk on your phone first.
+      add_me: Add me to the game
+    card:
+      code: Code %{code}
+      waiting: Waiting for the game master to deal the roles
+      dealt: Your role is ready. The game starts soon.
+      alive: Still in the game
+      out: You're out. Keep your role to yourself until the game is over.
+      wins: "Game over: %{team} won!"
+      ended: The game ended early.
+      show: Show my role
+      show_hint: Make sure nobody's looking.
+      you_are: You are the
+      team: "Your side: %{team}"
+      hide: Hide it again
+      secret: Your role is yours alone. Don't show your screen.
+      no_role: No role yet. It shows here as soon as the game master deals.
+      more: More
+      photo_label: Your photo
+      photo_hint: Shown on the TV next to your name.
+      leave: That's not me
+      leave_confirm: "Give %{name}'s seat back? Your phone stops showing this role."
+    flash:
+      no_game: "No game going with the code %{code}. Check the letters on the TV."
+      too_many: Too many tries. Wait a minute and try again.
+      welcome: "You're in, %{name}."
+      seat_taken: Someone else just took that seat. Pick your name again.
+      started: The game has started, so nobody new can join. Ask the game master.
+      photo_saved: Photo saved.
+      left: You gave the seat back.
+
+  account:
+    profile:
+      title: Your account
+      heading: Profile
+      my_games: My games
+      photo_hint: You can crop it before it saves. Without one, your initials show.
+      username: TV address
+      username_hint_html: "The TV shows your games at %{address}. Short and easy to type on a remote: lowercase letters, numbers and dashes."
+      language: Language
+      language_auto: The same as this browser
+      language_hint: For you and your games' TV screen. Players' phones follow their own language.
+      color: Your color
+      save: Save profile
+      version: Version %{version}

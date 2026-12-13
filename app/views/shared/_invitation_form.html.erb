@@ -1,0 +1,24 @@
+<%# Invite someone. Locals: invitation, url, cancel (path). %>
+<%= form_with model: invitation, url: url, scope: :invitation do |f| %>
+  <%= render "shared/form_errors", object: invitation %>
+  <div class="form-field">
+    <%= f.label :email, "Their email (optional)" %>
+    <%= f.email_field :email, placeholder: "sam@example.com", autofocus: true, autocomplete: "off" %>
+    <small>
+      <% if AppSettings.smtp_configured? %>
+        We'll email them the link. Leave it blank to just get a link to send yourself.
+      <% else %>
+        Email isn't set up, so you'll get a link to send them yourself (text, chat…). Leave this blank and
+        they choose their own email when they join.
+      <% end %>
+    </small>
+  </div>
+  <div class="form-field">
+    <%= f.label :note, "A note (optional)" %>
+    <%= f.text_area :note, rows: 2, maxlength: 500, placeholder: "e.g. For Friday's game night!" %>
+  </div>
+  <div class="form-actions">
+    <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:send, "Make the invitation") %><% end %>
+    <%= link_to "Never mind", cancel, class: "btn btn-quiet" %>
+  </div>
+<% end %>

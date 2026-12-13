@@ -1,0 +1,75 @@
+module Roles
+  # Shared state threaded through the roles' resolve_night hooks while
+  # NightResolver applies a night. Roles interact through it (a Doctor
+  # protection blocks a Mafia kill) instead of knowing about each other.
+  class NightContext
+    attr_reader :game, :deaths
+
+    def initialize(game)
+      @game = game
+      @protected_ids = []
+      @deaths = []
+      @kill_blocked = false
+      @protections_settled = false
+      @pending_kills = []
+    end
+
+    # Marks a player as protected from kills for the rest of the night.
+    # Protection roles must resolve within the protection band
+    # (night_priority <= Roles::Base::PROTECTION_PRIORITY).
+    def protect(player)
+      @protected_ids << player.id if player
+    end
+
+    def protected?(player) = @protected_ids.include?(player.id)
+
+    # Kills the target unless protected, logging the public death
+    # announcement. A nil target is a no-op. Kills requested before the
+    # protection band has resolved (Grandma shooting a pre-protection
+    # visitor like the Silencer) are held until protections_settled!, so
+    # a Doctor's save still counts; after that they apply immediately, so
+    # a player killed mid-night is dead for every later hook.
+    def kill(player, how: "night_kill")
+      return if player.nil?
+      return @pending_kills << [ player, how ] unless @protections_settled
+
+      apply_kill(player, how)
+    end
+
+    # Called by NightResolver once every protection has resolved: flushes
+    # the held-back kills through the normal protection check.
+    def protections_settled!
+      return if @protections_settled
+
+      @protections_settled = true
+      @pending_kills.each { |player, how| apply_kill(player, how) }
+    end
+
+    def kill_blocked? = @kill_blocked
+    def quiet? = @deaths.empty?
+
+    # Scratch space for roles that need state across hook calls within one
+    # night (e.g. Grandma marking her one-shot shotgun as fired). Keyed by
+    # convention as [:your_key, player_id].
+    def memo = @memo ||= {}
+
+    private
+
+    def apply_kill(player, how)
+      if protected?(player)
+        @kill_blocked = true
+        return
+      end
+
+      player.eliminate!(how: how)
+      @deaths << player
+      @game.log_event!(event_type: "player_died", description: death_announcement(player), public: true)
+    end
+
+    def death_announcement(player)
+      base = @game.t("events.found_dead", name: player.name)
+      base += " #{@game.t('events.role_reveal', role: player.role_name)}" if @game.reveal_role_on_night_kill?
+      base
+    end
+  end
+end

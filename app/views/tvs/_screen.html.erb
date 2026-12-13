@@ -1,0 +1,80 @@
+<%# The TV. Everything here is public: the phase, who's in, the public
+    announcements, and roles only where the game's reveal setting says so
+    (or once it's over). Never night actions, never GM notes. The one
+    rule's test renders this for every phase. Locals: user, game (nil when
+    there's nothing to show). %>
+<div id="tv" class="tv-screen">
+  <% if game.nil? %>
+    <div class="tv-idle">
+      <span class="tv-idle-icon"><%= icon(:moon) %></span>
+      <h1><%= t("tvs.screen.idle_title") %></h1>
+      <p><%= t("tvs.screen.idle_body", name: user.display_name) %></p>
+    </div>
+  <% elsif game.setup? %>
+    <header class="tv-header">
+      <p class="tv-kicker"><%= game.name %></p>
+      <h1 class="tv-headline"><%= t("tvs.screen.join_heading") %></h1>
+    </header>
+    <div class="tv-join">
+      <p class="tv-join-step"><%= t("tvs.screen.join_go") %> <strong class="tv-address"><%= play_address %></strong></p>
+      <p class="tv-join-step"><%= t("tvs.screen.join_type") %></p>
+      <p class="tv-code" aria-label="<%= t("tvs.screen.code_label", code: game.join_code.chars.join(" ")) %>">
+        <% game.join_code.each_char do |letter| %><span><%= letter %></span><% end %>
+      </p>
+    </div>
+    <% if game.players.any? %>
+      <p class="tv-count"><%= t("tvs.screen.at_the_table", count: game.players.size) %></p>
+      <ul class="tv-roster">
+        <% game.players.with_attached_photo.each do |player| %>
+          <li class="tv-player<%= " is-joined" if player.claimed? %>">
+            <%= player_avatar(player) %>
+            <span class="tv-player-name"><%= player.name %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <header class="tv-header">
+      <p class="tv-kicker"><%= game.name %><% unless game.completed? %> · <%= t("tvs.screen.day", day: game.day_number) %><% end %></p>
+      <h1 class="tv-headline tv-phase tv-phase-<%= game.status %>">
+        <% if game.completed? %>
+          <%= icon(:trophy) %><%= game.winning_team ? t("tvs.screen.wins", team: game.winning_team_name) : t("tvs.screen.ended_early") %>
+        <% else %>
+          <%= icon({ "night" => :moon, "dawn" => :moon, "day" => :sun, "voting" => :vote }.fetch(game.status)) %><%= t("tvs.screen.phase.#{game.status}") %>
+        <% end %>
+      </h1>
+    </header>
+    <% announcements = game.public_announced_events.where.not(event_type: %w[game_started game_ended]).chronological.last(3) %>
+    <% if announcements.any? %>
+      <div class="tv-news" aria-live="polite">
+        <% announcements.each_with_index do |event, index| %>
+          <p class="<%= "is-latest" if index == announcements.size - 1 %>"><%= event.description %></p>
+        <% end %>
+      </div>
+    <% end %>
+    <ul class="tv-roster">
+      <% game.players.with_attached_photo.each do |player| %>
+        <% shown_alive = game.completed? ? player.alive? : game.publicly_alive?(player) %>
+        <li class="tv-player <%= shown_alive ? "is-alive" : "is-out" %>">
+          <%= player_avatar(player) %>
+          <span class="tv-player-name"><%= player.name %></span>
+          <% chips = capture do %>
+            <% if shown_alive %>
+              <% player.status_effects.each do |effect| %>
+                <span class="status-chip status-in_progress"><%= icon(:mic_off) %><%= t("effects.#{effect}") %></span>
+              <% end %>
+            <% else %>
+              <span class="status-chip status-undone"><%= icon(:skull) %><%= t("tvs.screen.out") %></span>
+            <% end %>
+            <% if game.completed? || (!shown_alive && game.reveal_role_for?(player)) %>
+              <span class="status-chip status-planned"><%= player.role_name %></span>
+            <% end %>
+          <% end %>
+          <% if chips.present? && chips.strip.present? %>
+            <span class="tv-player-meta"><%= chips %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

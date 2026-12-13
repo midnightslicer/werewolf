@@ -1,0 +1,28 @@
+<%# Dawn: the night's results, for the GM to read out. The TV still shows
+    the night until the GM begins the day. Locals: game. %>
+<% news = game.game_events.public_events.where(day_number: game.day_number, phase: "night").where.not(event_type: "game_started").chronological %>
+<div class="phase-intro">
+  <h2><%= icon(:sunrise) %><%= t(".heading", day: game.day_number) %></h2>
+  <p class="page-intro"><%= t(".hint") %></p>
+</div>
+<section class="form-card announce-card">
+  <h3><%= t(".read_out") %></h3>
+  <% news.each do |event| %>
+    <p class="announcement"><%= icon(:message) %><span><%= event.description %></span></p>
+  <% end %>
+  <% protected_players = game.night_actions.where(day_number: game.day_number, action_type: "protect").where.not(target_player_id: nil).includes(:target_player).map(&:target_player) %>
+  <% silenced_players = game.players.alive.select { |player| player.role_effects.include?(:silenced) } %>
+  <% if protected_players.any? || silenced_players.any? %>
+    <div class="secret-note">
+      <% if protected_players.any? %>
+        <p><%= icon(:shield) %><%= t(".protected_hint", names: protected_players.map(&:name).uniq.to_sentence) %></p>
+      <% end %>
+      <% if silenced_players.any? %>
+        <p><%= icon(:mic_off) %><%= t(".silenced_hint", names: silenced_players.map(&:name).to_sentence) %></p>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="form-actions sticky-actions">
+    <%= button_to game_phase_advance_path(game), method: :post, class: "btn btn-primary btn-wide" do %><%= icon_label(:sun, t(".begin_day")) %><% end %>
+  </div>
+</section>

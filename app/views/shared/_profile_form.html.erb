@@ -1,0 +1,28 @@
+<%# The profile form on your account page: photo, name, the TV's address,
+    colour and language (ProfileUpdate saves it). Locals: user, url. %>
+<div class="form-card">
+  <%= form_with model: user, url: url, method: :patch do |f| %>
+    <%= render "shared/photo_picker", form: f, attribute: :avatar, preview: avatar_content(user), autosave: true,
+               style: "--user-color: #{user.color}; --user-fg: #{contrast_color(user.color)}",
+               hint: t("account.profile.photo_hint") %>
+    <%= render "shared/name_fields", form: f, example: "Alex" %>
+    <div class="form-field">
+      <%= f.label :username, t("account.profile.username") %>
+      <%= f.text_field :username, required: true, maxlength: 30, autocapitalize: "off", autocorrect: "off", spellcheck: false,
+                       pattern: "[a-z0-9][a-z0-9\\-]{1,28}[a-z0-9]", "aria-describedby": "username-hint" %>
+      <small id="username-hint"><%= t("account.profile.username_hint_html", address: tag.code(tv_address(user))) %></small>
+    </div>
+    <div class="form-field">
+      <%= f.label :locale, t("account.profile.language") %>
+      <%= f.select :locale, [ [ t("account.profile.language_auto"), "" ], [ "English", "en" ], [ "Español", "es" ] ] %>
+      <small><%= t("account.profile.language_hint") %></small>
+    </div>
+    <fieldset class="form-field">
+      <legend><%= t("account.profile.color") %></legend>
+      <%= render "shared/color_picker", form: f %>
+    </fieldset>
+    <div class="form-actions">
+      <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:save, t("account.profile.save")) %><% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,22 @@
+<h1>You're invited to <%= @app_name %>!</h1>
+
+<p>
+  <%= @inviter&.display_name || "Someone" %> invited you to <%= @app_name %>, for running Werewolf
+  (or Mafia) at the table: the app deals the roles, keeps track of the nights and the votes, and shows
+  the game on a TV while you run it from your phone.
+</p>
+
+<% if @note.present? %>
+  <blockquote style="border-left: 3px solid #d1d5db; margin: 12px 0; padding-left: 12px; color: #374151;"><%= @note %></blockquote>
+<% end %>
+
+<p>
+  <%= link_to "Make my account", @join_url %>
+</p>
+
+<p>
+  Or paste this link into your browser:<br>
+  <%= @join_url %>
+</p>
+
+<p>This invitation works once and expires in <%= @expires_in %>.</p>

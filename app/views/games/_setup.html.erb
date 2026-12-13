@@ -1,0 +1,121 @@
+<%# Setup: who's playing (from the GM or their own phones), where they sit,
+    the deal, then Start. Locals: game. %>
+<% players = game.players.with_attached_photo.to_a %>
+
+<%# How players join: on their phones, with the code (also on the TV). %>
+<div class="invite-banner join-banner">
+  <span class="banner-icon"><%= icon(:smartphone) %></span>
+  <div>
+    <strong><%= t(".join_heading") %></strong>
+    <p><%= t(".join_body_html", address: tag.code(play_address), code: tag.strong(game.join_code, class: "join-code")) %></p>
+  </div>
+</div>
+
+<section class="form-card">
+  <h2><%= icon(:users) %><%= t(".players_heading", count: players.size) %></h2>
+  <% if players.any? %>
+    <p class="form-hint"><%= t(".seat_hint") %></p>
+    <%= render "games/seat_list", game: game, players: players, editable: true %>
+  <% else %>
+    <p class="empty-hint"><%= t(".no_players") %></p>
+  <% end %>
+
+  <%= form_with model: [ game, Player.new ], class: "inline-form add-player-form" do |f| %>
+    <%= f.label :name, t(".add_label"), class: "visually-hidden" %>
+    <%= f.text_field :name, placeholder: t(".add_placeholder"), required: true, maxlength: 40, autocomplete: "off" %>
+    <%= f.button type: "submit", class: "btn" do %><%= icon_label(:plus, t(".add")) %><% end %>
+  <% end %>
+</section>
+
+<section class="form-card">
+  <h2><%= icon(:shuffle) %><%= t(".deal_heading") %></h2>
+  <% if players.size < 3 %>
+    <p class="empty-hint"><%= t(".add_at_least") %></p>
+  <% else %>
+    <% capacity = players.size %>
+    <% suggested = Roles.suggested_distribution(capacity) %>
+    <% dealt = players.all?(&:role_key) ? players.group_by(&:role_key).transform_values(&:size) : nil %>
+    <% start = dealt || suggested %>
+    <% deck = Roles::REGISTRY.keys.flat_map { |key| [ key ] * (start[key] || 0) } %>
+    <p class="form-hint"><%= t(".deck_hint") %></p>
+    <%= form_with url: game_role_assignment_path(game),
+          data: {
+            controller: "deck-builder",
+            deck_builder_capacity_value: capacity,
+            deck_builder_suggested_value: suggested.to_json,
+            deck_builder_filler_value: Roles::Townsperson.key,
+            deck_builder_full_label_value: t(".deck_full"),
+            deck_builder_slots_one_label_value: t(".slots_left", count: 1),
+            deck_builder_slots_other_label_value: t(".slots_left.other")
+          } do |f| %>
+      <div class="deck-status">
+        <span class="deck-meter" data-deck-builder-target="meter"><%= deck.size %> / <%= capacity %></span>
+        <span class="deck-status-text <%= "is-full" if deck.size == capacity %>"
+              data-deck-builder-target="status" aria-live="polite">
+          <%= deck.size == capacity ? t(".deck_full") : t(".slots_left", count: capacity - deck.size) %>
+        </span>
+      </div>
+      <div class="deck-tray" aria-hidden="true">
+        <% capacity.times do |index| %>
+          <% role = deck[index] && Roles::REGISTRY[deck[index]] %>
+          <span class="<%= role ? "deck-slot is-filled team-#{role.team}" : "deck-slot" %>"
+                title="<%= role&.display_name(game) %>" data-deck-builder-target="slot"></span>
+        <% end %>
+      </div>
+      <div class="deck-roles">
+        <% Roles::REGISTRY.each do |key, role| %>
+          <% count = start[key] || 0 %>
+          <div class="deck-role team-<%= role.team %> <%= "is-zero" if count.zero? %>">
+            <span class="deck-dot" aria-hidden="true"></span>
+            <span class="deck-role-name">
+              <%= role.display_name(game) %>
+              <small><%= game.t("teams.#{role.team}") %></small>
+            </span>
+            <% if key == Roles::Townsperson.key %>
+              <button type="button" class="btn btn-quiet btn-small deck-fill" disabled
+                      data-deck-builder-target="fill" data-action="deck-builder#fill">
+                <%= t(".fill_rest") %>
+              </button>
+            <% end %>
+            <div class="deck-stepper">
+              <button type="button" class="deck-step" <%= "disabled" if count.zero? %>
+                      data-deck-builder-target="minus" data-action="deck-builder#decrement"
+                      data-deck-builder-key-param="<%= key %>"
+                      aria-label="<%= t(".remove_role", role: role.display_name(game)) %>">−</button>
+              <%= number_field_tag "counts[#{key}]", count, min: 0, max: capacity, inputmode: "numeric",
+                    aria: { label: role.display_name(game) },
+                    data: { deck_builder_target: "count", role_key: key, team: role.team,
+                            role_name: role.display_name(game), action: "deck-builder#reflow" } %>
+              <button type="button" class="deck-step" disabled
+                      data-deck-builder-target="plus" data-action="deck-builder#increment"
+                      data-deck-builder-key-param="<%= key %>"
+                      aria-label="<%= t(".add_role", role: role.display_name(game)) %>">+</button>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <div class="form-actions">
+        <%= f.button type: "submit", class: "btn btn-primary", data: { deck_builder_target: "submit" } do %><%= icon_label(:shuffle, dealt ? t(".redeal_button") : t(".deal_button")) %><% end %>
+        <button type="button" class="btn btn-quiet" data-action="deck-builder#reset"><%= t(".reset_suggested") %></button>
+      </div>
+    <% end %>
+  <% end %>
+  <% role_setup_warnings(game).each do |warning| %>
+    <p class="flash-alert setup-warning" role="note"><%= icon(:alert_circle) %><span><%= warning %></span></p>
+  <% end %>
+</section>
+
+<section class="form-card">
+  <h2><%= icon(:play) %><%= t(".start_heading") %></h2>
+  <% if players.size < 3 %>
+    <p><%= t(".need_players") %></p>
+  <% elsif players.any? { |p| p.role_key.nil? } %>
+    <p><%= t(".need_roles") %></p>
+  <% else %>
+    <p><%= t(".ready") %></p>
+  <% end %>
+  <div class="form-actions">
+    <%= button_to game_start_path(game), method: :post, class: "btn btn-primary btn-wide",
+                  disabled: players.size < 3 || players.any? { |p| p.role_key.nil? } do %><%= icon_label(:moon, t(".start_button")) %><% end %>
+  </div>
+</section>

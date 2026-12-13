@@ -1,0 +1,33 @@
+<%# Name, Werewolf or Mafia, and role reveals: the new-game and edit forms.
+    The flavor can only change before the game starts. Locals: f, game. %>
+<div class="form-field">
+  <%= f.label :name, t("games.form.name_label") %>
+  <%= f.text_field :name, required: true, maxlength: 80 %>
+</div>
+<% if game.new_record? || game.setup? %>
+  <fieldset class="form-field">
+    <legend><%= t("games.form.flavor_legend") %></legend>
+    <div class="choice-tiles">
+      <% Game::FLAVORS.each do |flavor| %>
+        <label class="choice-tile">
+          <%= f.radio_button :flavor, flavor %>
+          <span class="choice-tile-body">
+            <strong><%= icon(flavor == "werewolf" ? :moon : :users) %><%= t("games.flavor_names.#{flavor}") %></strong>
+            <small><%= t("games.form.flavor_hints.#{flavor}") %></small>
+          </span>
+        </label>
+      <% end %>
+    </div>
+    <small><%= t("games.form.flavor_hint") %></small>
+  </fieldset>
+<% end %>
+<fieldset class="form-field">
+  <legend><%= t("games.form.role_reveal_legend") %></legend>
+  <% Game.role_reveals.each_key do |option| %>
+    <label class="inline-check">
+      <%= f.radio_button :role_reveal, option %>
+      <%= t("games.form.role_reveal_options.#{option}") %>
+    </label>
+  <% end %>
+  <small><%= t("games.form.role_reveal_hint") %></small>
+</fieldset>

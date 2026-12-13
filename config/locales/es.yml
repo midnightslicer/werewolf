@@ -1,0 +1,696 @@
+# Las palabras de Werewolf en español. Mismas claves que en.yml (ver la
+# nota de arriba en ese archivo): las claves sueltas son las de una partida
+# de Mafia, y flavors.werewolf las de una partida de hombres lobo.
+es:
+  language_name: Español
+
+  date:
+    formats:
+      long: "%-d de %B de %Y"
+    day_names: [domingo, lunes, martes, miércoles, jueves, viernes, sábado]
+    abbr_day_names: [dom, lun, mar, mié, jue, vie, sáb]
+    month_names: [~, enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
+    abbr_month_names: [~, ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
+
+  activerecord:
+    attributes:
+      game:
+        name: Nombre de la partida
+        flavor: Hombres lobo o Mafia
+      player:
+        name: Nombre
+        photo: Foto
+        role_key: Rol
+      user:
+        first_name: Nombre
+        last_name: Apellido
+        username: Dirección de la tele
+        avatar: Foto
+    errors:
+      models:
+        game:
+          another_active_game: Otra de tus partidas sigue en juego. Termínala antes de empezar esta.
+          attributes:
+            flavor:
+              fixed: no se puede cambiar una vez empezada la partida
+        player:
+          attributes:
+            name:
+              taken_at_table: "ya está en esta mesa. Añade la inicial del apellido para distinguirlos."
+
+  common:
+    never_mind: Mejor no
+
+  nav:
+    pages: Páginas
+    games: Partidas
+    new_game: Nueva partida
+    tv: Tele
+    account: Cuenta
+    account_menu: "Menú de la cuenta de %{name}"
+    your_account: Tu cuenta
+    admin: Administración
+    sign_out: Cerrar sesión
+
+  name_fields:
+    first: Nombre
+    last: Apellido
+    example: "p. ej. %{name}"
+    last_hint: El apellido es opcional. Casi siempre se muestra solo tu nombre.
+
+  color_picker:
+    label: Color
+    custom: Otro color
+    hex: Valor hexadecimal
+
+  photo_picker:
+    label: Foto
+    choose: Elegir una foto
+    change: Cambiar la foto
+    remove: Quitar la foto
+    hint: Puedes recortarla antes. Se achica en tu teléfono, así que las fotos grandes sirven.
+    crop_title: Recorta la foto
+    crop_hint: Arrástrala para moverla y haz zoom para ajustarla. El círculo es lo que todos ven.
+    crop_area: Área de recorte. Las flechas la mueven; más y menos hacen zoom.
+    zoom: Zoom
+    use: Usar la foto
+    never_mind: Mejor no
+    unreadable: Ese archivo no se pudo leer como imagen. Prueba con un JPEG o PNG.
+
+  phases:
+    setup: Preparando
+    night: Noche
+    dawn: Amanecer
+    day: Día
+    voting: Votación
+    completed: Terminada
+
+  teams:
+    town: El pueblo
+    mafia: La Mafia
+    neutral: Por su cuenta
+
+  winners:
+    town: El pueblo
+    mafia: La Mafia
+    jester: El Bufón
+
+  roles:
+    townsperson:
+      name: Aldeano
+      rules: |-
+        No tienes poder de noche. De día, habla, observa y vota: encuentra a la Mafia y expúlsala.
+
+        Ganas con el pueblo, cuando ya no quede nadie de la Mafia.
+    mafia:
+      name: Mafia
+      night_prompt: ¿A quién mata la Mafia?
+      summary: La Mafia fue por %{name}.
+      summary_none: La Mafia no fue por nadie.
+      rules: |-
+        Cada noche la Mafia despierta junta y elige a una persona para matar. De día, mézclate con el pueblo y aparta la votación de ustedes.
+
+        Ganas con la Mafia, cuando sean tantos como todos los demás.
+    doctor:
+      name: Doctor
+      night_prompt: ¿A quién protege el Doctor?
+      summary: El Doctor protegió a %{name}.
+      summary_none: El Doctor no protegió a nadie.
+      rules: |-
+        Cada noche, elige a una persona para proteger (puedes ser tú). Si la atacan esa noche, sobrevive.
+
+        Ganas con el pueblo.
+    investigator:
+      name: Investigador
+      night_prompt: "¿A quién investiga el Investigador? Díselo en voz baja: Mafia o no."
+      summary: El Investigador investigó a %{name}.
+      summary_none: El Investigador no investigó a nadie.
+      rules: |-
+        Cada noche, elige a una persona. El narrador te dice en voz baja si es de la Mafia. Usa lo que sepas, pero con cuidado: la Mafia querrá quitarte de en medio.
+
+        Ganas con el pueblo.
+    jester:
+      name: Bufón
+      rules: |-
+        Vas por tu cuenta. Ganas, y la partida termina, si el pueblo te expulsa. Hazte el sospechoso para que te expulsen, pero sin que se den cuenta.
+
+        Si te matan de noche, simplemente pierdes.
+    boxer:
+      name: Boxeador
+      night_prompt: ¿A quién golpea el Boxeador?
+      summary: El Boxeador golpeó a %{name}.
+      summary_none: El Boxeador no golpeó a nadie.
+      punched_announcement: "A %{name} lo golpearon por la noche y hoy no puede hablar. Puede votar señalando."
+      rules: |-
+        Cada noche, elige a una persona para golpear. Al día siguiente no puede hablar, aunque puede votar señalando.
+
+        Ganas con el pueblo.
+    grandma:
+      name: Abuela
+      shot_visitor: "%{grandma} le disparó a %{visitor} con la escopeta. Ya no le quedan balas."
+      rules: |-
+        No tienes poder de noche, pero hay una escopeta junto a tu puerta. La primera persona que te visite de noche, por lo que sea, recibe un disparo, y lo que venía a hacer falla. Un solo disparo; después eres una aldeana más.
+
+        Ganas con el pueblo.
+    bomb:
+      name: Bomba
+      exploded: "%{bomb} explotó. %{visitor} la tocó y quedó atrapado en la explosión."
+      rules: |-
+        No tienes poder de noche. Quien te visite de noche, por lo que sea, te hace explotar: mueren los dos, y lo que venía a hacer falla.
+
+        Ganas con el pueblo.
+    veteran:
+      name: Veterano
+      defense_announcement: Alguien se metió con un veterano anoche y perdió. Está demasiado magullado para hablar hoy.
+      rules: |-
+        No tienes poder de noche. Si la Mafia viene por ti, te defiendes: sobrevives, y quien vino queda demasiado magullado para hablar al día siguiente.
+
+        Ganas con el pueblo.
+    vigilante:
+      name: Vigilante
+      night_prompt: "¿A quién dispara el Vigilante? Una sola bala para toda la partida: elige Nadie para guardarla."
+      summary: El Vigilante le disparó a %{name}. La bala se gastó.
+      summary_none: El Vigilante no disparó.
+      rules: |-
+        Tienes una sola bala para toda la partida. Cualquier noche puedes dispararle a una persona. Elige bien: puede caerle a cualquiera.
+
+        Ganas con el pueblo.
+    silencer:
+      name: Silenciador
+      night_prompt: ¿A quién silencia el Silenciador?
+      summary: El Silenciador silenció a %{name}.
+      summary_none: El Silenciador no silenció a nadie.
+      action_blocked: "%{name} fue silenciado. Su acción nocturna falló."
+      rules: |-
+        Estás con la Mafia. Cada noche, elige a una persona: lo que haga esa noche falla.
+
+        Ganas con la Mafia.
+    mayor:
+      name: Alcalde
+      decree_checkbox: Decreto del alcalde (una vez por partida)
+      decree_announcement: "Por decreto del alcalde, %{name} queda fuera."
+      rules: |-
+        No tienes poder de noche. Una vez por partida, durante una votación, puedes dictar un decreto: quien votes queda fuera, digan lo que digan los votos.
+
+        Ganas con el pueblo.
+
+  events:
+    game_started: Cae la noche sobre el pueblo.
+    quiet_night: Sale el sol. Todos pasaron la noche.
+    player_saved: Sale el sol. Todos pasaron la noche. Alguien tuvo mucha suerte.
+    found_dead: "Encontraron muerto a %{name}."
+    role_reveal: "Su rol: %{role}."
+    voted_out:
+      one: "El pueblo expulsó a %{name}, con 1 voto."
+      other: "El pueblo expulsó a %{name}, con %{count} votos."
+    no_decision: Todos pasaron. Nadie fue expulsado.
+    skipped:
+      one: Pasar ganó con 1 voto. Nadie fue expulsado.
+      other: Pasar ganó con %{count} votos. Nadie fue expulsado.
+    tie: La votación quedó empatada. Nadie fue expulsado.
+    gm_removed: "%{name} dejó la partida."
+    gm_revived: "%{name} vuelve a la partida."
+    gm_silenced: "El narrador silenció a %{name}."
+    gm_unsilenced: "El narrador dejó hablar otra vez a %{name}."
+    gm_restored: "El narrador le devolvió a %{name} su poder de un solo uso."
+    game_over: "La partida terminó. ¡Ganó %{team}!"
+    game_ended_by_gm: El narrador terminó la partida.
+
+  setup_warnings:
+    no_mafia: No hay Mafia en este reparto, así que el pueblo no tiene nada que temer.
+    mafia_majority: La Mafia (%{count}) es al menos la mitad de la mesa, así que ganaría enseguida.
+
+  flavors:
+    werewolf:
+      teams:
+        town: La aldea
+        mafia: Los hombres lobo
+      winners:
+        town: La aldea
+        mafia: Los hombres lobo
+        jester: El Tonto
+      roles:
+        townsperson:
+          name: Aldeano
+          rules: |-
+            No tienes poder de noche. De día, habla, observa y vota: encuentra a los hombres lobo y expúlsalos.
+
+            Ganas con la aldea, cuando ya no quede ningún hombre lobo.
+        mafia:
+          name: Hombre lobo
+          night_prompt: ¿A quién atacan los hombres lobo?
+          summary: Los hombres lobo fueron por %{name}.
+          summary_none: Los hombres lobo no fueron por nadie.
+          rules: |-
+            Cada noche los hombres lobo despiertan juntos y eligen a una persona para atacar. De día, mézclate con la aldea y aparta la votación de ustedes.
+
+            Ganas con los hombres lobo, cuando sean tantos como todos los demás.
+        doctor:
+          name: Curandera
+          night_prompt: ¿A quién protege la Curandera?
+          summary: La Curandera protegió a %{name}.
+          summary_none: La Curandera no protegió a nadie.
+          rules: |-
+            Cada noche, elige a una persona para proteger (puedes ser tú). Si la atacan esa noche, sobrevive.
+
+            Ganas con la aldea.
+        investigator:
+          name: Vidente
+          night_prompt: "¿A quién mira la Vidente? Díselo en voz baja: hombre lobo o no."
+          summary: La Vidente miró a %{name}.
+          summary_none: La Vidente no miró a nadie.
+          rules: |-
+            Cada noche, elige a una persona. El narrador te dice en voz baja si es un hombre lobo. Usa lo que sepas, pero con cuidado: los hombres lobo querrán quitarte de en medio.
+
+            Ganas con la aldea.
+        jester:
+          name: Tonto
+          rules: |-
+            Vas por tu cuenta. Ganas, y la partida termina, si la aldea te expulsa. Hazte el sospechoso para que te expulsen, pero sin que se den cuenta.
+
+            Si te atacan de noche, simplemente pierdes.
+        boxer:
+          name: Pendenciero
+          night_prompt: ¿A quién golpea el Pendenciero?
+          summary: El Pendenciero golpeó a %{name}.
+          summary_none: El Pendenciero no golpeó a nadie.
+          punched_announcement: "A %{name} lo golpearon por la noche y hoy no puede hablar. Puede votar señalando."
+          rules: |-
+            Cada noche, elige a una persona para golpear. Al día siguiente no puede hablar, aunque puede votar señalando.
+
+            Ganas con la aldea.
+        grandma:
+          shot_visitor: "%{grandma} le disparó a %{visitor} con la escopeta. Ya no le quedan balas."
+          rules: |-
+            No tienes poder de noche, pero hay una escopeta junto a tu puerta, por si viene un lobo. La primera persona que te visite de noche, por lo que sea, recibe un disparo, y lo que venía a hacer falla. Un solo disparo; después eres una aldeana más.
+
+            Ganas con la aldea.
+        bomb:
+          name: Alquimista
+          exploded: "Las pociones de %{bomb} explotaron. %{visitor} fue de visita y quedó atrapado en la explosión."
+          rules: |-
+            No tienes poder de noche, pero tu casa está llena de pociones inestables. Quien te visite de noche, por lo que sea, las hace explotar: mueren los dos, y lo que venía a hacer falla.
+
+            Ganas con la aldea.
+        veteran:
+          name: Herrero
+          defense_announcement: Alguien se metió con el herrero anoche y perdió. Está demasiado magullado para hablar hoy.
+          rules: |-
+            No tienes poder de noche. Si los hombres lobo vienen por ti, te defiendes con tu martillo: sobrevives, y quien vino queda demasiado magullado para hablar al día siguiente.
+
+            Ganas con la aldea.
+        vigilante:
+          name: Cazador
+          night_prompt: "¿A quién dispara el Cazador? Una sola bala de plata para toda la partida: elige Nadie para guardarla."
+          summary: El Cazador le disparó a %{name}. La bala de plata se gastó.
+          summary_none: El Cazador no disparó.
+          rules: |-
+            Tienes una sola bala de plata para toda la partida. Cualquier noche puedes dispararle a una persona. Elige bien: puede caerle a cualquiera.
+
+            Ganas con la aldea.
+        silencer:
+          name: Hechicera
+          night_prompt: ¿A quién hechiza la Hechicera?
+          summary: La Hechicera hechizó a %{name}.
+          summary_none: La Hechicera no hechizó a nadie.
+          action_blocked: "%{name} fue hechizado. Su acción nocturna falló."
+          rules: |-
+            Estás con los hombres lobo. Cada noche, elige a una persona para hechizar: lo que haga esa noche falla.
+
+            Ganas con los hombres lobo.
+        mayor:
+          rules: |-
+            No tienes poder de noche. Una vez por partida, durante una votación, puedes dictar un decreto: quien votes queda fuera, digan lo que digan los votos.
+
+            Ganas con la aldea.
+      events:
+        game_started: Cae la noche sobre la aldea.
+        voted_out:
+          one: "La aldea expulsó a %{name}, con 1 voto."
+          other: "La aldea expulsó a %{name}, con %{count} votos."
+      setup_warnings:
+        no_mafia: No hay hombres lobo en este reparto, así que la aldea no tiene nada que temer.
+        mafia_majority: Los hombres lobo (%{count}) son al menos la mitad de la mesa, así que ganarían enseguida.
+
+  effects:
+    silenced: No puede hablar
+
+  abilities:
+    shot: Un disparo
+    decree: Decreto
+
+  players:
+    survived: Sobrevivió
+    died_night_kill: "Murió la noche %{day}"
+    died_day_vote: "Expulsado el día %{day}"
+    died_gm_override: "Salió el día %{day}"
+
+  resolvers:
+    night:
+      not_night_phase: En esta partida no es de noche, así que no se cambió nada.
+    vote:
+      not_voting_phase: En esta partida no se está votando, así que no se cambió nada.
+    reopen:
+      nothing_during_setup: No hay nada que deshacer mientras se prepara.
+      night_one: La noche 1 no tiene nada antes que deshacer.
+      unknown_ending: No se pudo saber qué paso terminó la partida, así que no se cambió nada.
+      night_name: la noche %{day}
+      day_name: el día %{day}
+      voting_name: la votación del día %{day}
+
+  flash:
+    games:
+      created: "%{name} está lista. Añade a los jugadores, o que se unan desde sus teléfonos."
+      updated: Ajustes de la partida guardados.
+      deleted: "Se borró %{name}."
+      cannot_delete_active: Una partida en juego no se puede borrar. Termínala primero.
+    players:
+      setup_only_add: Solo se puede añadir gente mientras se prepara.
+      setup_only_change: Los roles solo se cambian mientras se prepara.
+      setup_only_remove: Solo se puede quitar gente mientras se prepara. Para sacar a alguien de la partida, usa el menú junto a su nombre.
+      joined: "%{name} está en la mesa."
+      role_set: "%{name} ahora es %{role}."
+      unassigned: sin rol
+      removed: "Se quitó a %{name} de la mesa."
+      unclaimed: "Se liberó el lugar de %{name}. Su teléfono ya no muestra su rol; otro teléfono puede tomarlo."
+    seatings:
+      saved: Orden de los asientos guardado.
+    role_assignments:
+      setup_only: Los roles solo se reparten mientras se prepara.
+      count_mismatch: El reparto tiene %{total} cartas, pero hay %{expected} personas en la mesa. No se repartió nada.
+      dealt: Roles repartidos. El teléfono de cada uno ya muestra su rol.
+    game_starts:
+      already_started: Esta partida ya empezó.
+      another_active: Otra de tus partidas sigue en juego. Termínala antes de empezar esta.
+      need_players: Se necesitan al menos 3 personas para jugar.
+      need_roles: Todos necesitan un rol para empezar.
+      started: Empezó la noche 1. La tele sigue la partida.
+    game_endings:
+      ended: Partida terminada. Empieza otra cuando quieras.
+      not_active: Solo se puede terminar una partida en juego.
+    night_resolutions:
+      resolved: La noche terminó. Lee lo que pasó y empieza el día.
+    phase_advances:
+      night_ended_game: La noche terminó la partida.
+      day_begins: Empezó el día %{day}.
+      voting_open: La votación está abierta.
+      nothing: No hay un paso siguiente desde aquí.
+    vote_resolutions:
+      vote_ended_game: La votación terminó la partida.
+      resolved: Votos contados. Cae la noche %{day}.
+    override_eliminations:
+      active_only: Eso solo es para una partida en juego.
+      pick_living: Elige a alguien que siga en la partida.
+      eliminated: "%{name} queda fuera de la partida."
+    override_revivals:
+      active_only: Eso solo es para una partida en juego.
+      pick_eliminated: Elige a alguien que esté fuera.
+      revived: "%{name} vuelve a la partida."
+    override_silences:
+      active_only: Eso solo es para una partida en juego.
+      pick_living: Elige a alguien que siga en la partida.
+      silenced: "%{name} no puede hablar hasta que caiga la noche."
+    override_unsilences:
+      active_only: Eso solo es para una partida en juego.
+      pick_living: Elige a alguien que siga en la partida.
+      unsilenced: "%{name} puede hablar otra vez."
+    override_restorations:
+      active_only: Eso solo es para una partida en juego.
+      pick_one_use: Elige a alguien cuyo rol tenga un poder de un solo uso.
+      not_spent: "%{name} todavía no ha usado su poder de un solo uso."
+      restored: "%{name} recuperó su poder de un solo uso."
+    phase_reopens:
+      reopened: De vuelta a %{phase}. Lo que se anotó sigue ahí; corrige lo que haga falta y sigue.
+    rematches:
+      created: Nueva partida, la misma gente en los mismos asientos. Reparte los roles cuando quieras.
+      not_completed: Solo se puede volver a jugar una partida terminada.
+
+  games:
+    flavor_names:
+      werewolf: Hombres lobo
+      mafia: Mafia
+    form:
+      name_label: Nombre de la partida
+      flavor_legend: ¿Hombres lobo o Mafia?
+      flavor_hint: Las mismas reglas, otros nombres. Se puede cambiar hasta que empiece la partida.
+      flavor_hints:
+        werewolf: Una aldea, hombres lobo, una Vidente y una Curandera.
+        mafia: Un pueblo, la Mafia, un Investigador y un Doctor.
+      role_reveal_legend: Cuando alguien queda fuera, ¿la tele muestra su rol?
+      role_reveal_hint: El teléfono de cada jugador solo muestra su propio rol.
+      role_reveal_options:
+        never: Nunca, hasta que termine la partida
+        on_death: Sí, siempre que alguien quede fuera
+        on_vote: Solo cuando lo expulsan
+    index:
+      title: Tus partidas
+      new_game: Nueva partida
+      tv_heading: La pantalla de la tele
+      tv_body_html: "En el navegador de la tele, ve a %{address}. No hace falta iniciar sesión: sigue tu partida sola."
+      tv_open: Abrirla aquí
+      empty: Todavía no hay partidas. Empieza una, pon la tele y llévala desde tu teléfono.
+      empty_button: Empezar una partida
+      active: En juego
+      past: Jugadas antes
+      day: Día %{day}
+      players:
+        one: 1 jugador
+        other: "%{count} jugadores"
+      code: Código %{code}
+      name: Partida
+      winner: Ganó
+      days: Días
+      players_heading: Jugadores
+      no_winner: Terminó antes
+    new:
+      title: Nueva partida
+      intro: Un nombre para la tele, y a qué se juega. La gente puede unirse desde sus teléfonos en cuanto esté hecha.
+      default_name: "Noche del %{day}"
+      submit: Crear la partida
+    edit:
+      title: Ajustes · %{name}
+      heading: Ajustes de la partida
+      save: Guardar ajustes
+      end_heading: Terminar esta partida
+      end_hint: La termina sin ganador, para poder empezar otra. Se puede deshacer desde la partida.
+      end: Terminar la partida
+      end_confirm: "¿Terminar %{name} ahora? Nadie gana. Se puede deshacer desde la partida."
+      delete_heading: Borrar esta partida
+      delete_hint: Borra la partida y todo lo que pasó en ella. No se puede deshacer.
+      delete: Borrar la partida
+      delete_confirm: "¿Borrar %{name}? No se puede deshacer."
+    show:
+      day: Día %{day}
+      tv: Tele
+      settings: Ajustes
+    setup:
+      join_heading: Los jugadores se unen desde sus teléfonos
+      join_body_html: "Van a %{address} y escriben %{code}. Pueden tocar su nombre o añadirse con una foto. También está en la tele."
+      players_heading:
+        zero: En la mesa
+        one: En la mesa (1)
+        other: En la mesa (%{count})
+      seat_hint: En el orden de los asientos, alrededor de la mesa. Todo lo sigue, de la noche a la votación.
+      no_players: Todavía nadie. Añade gente aquí, o que se unan desde sus teléfonos.
+      add_label: Nombre
+      add_placeholder: Añadir a alguien por su nombre
+      add: Añadir
+      deal_heading: Repartir los roles
+      add_at_least: Añade al menos 3 personas para armar el mazo.
+      deck_hint: Una carta por persona. Elige los roles especiales y completa el resto.
+      deck_full: El mazo está listo para repartir
+      slots_left:
+        one: Falta 1 carta por elegir
+        other: "Faltan %{count} cartas por elegir"
+      fill_rest: Completar el resto
+      reset_suggested: Volver a lo sugerido
+      add_role: Añadir %{role}
+      remove_role: Quitar %{role}
+      deal_button: Repartir los roles
+      redeal_button: Repartir otra vez
+      start_heading: Empezar la partida
+      need_players: Se necesitan al menos 3 personas para jugar.
+      need_roles: Reparte los roles para empezar.
+      ready: Todos tienen rol. Al empezar comienza la noche 1, y la tele la sigue.
+      start_button: Empezar la noche 1
+    seat_list:
+      tap_order: Tocar en orden de asientos
+      tap_first: Toca a quien se sienta en el asiento 1.
+      tap_next: "Ahora toca a quien se sienta en el asiento %{seat}."
+      tap_save: Guardar el orden
+      move: "Mover a %{name} (usa las flechas)"
+      drag: Arrastra para cambiar de asiento
+      moved: "%{name} pasó al asiento %{seat} de %{total}."
+      save_failed: No se pudo guardar ese orden. Recargando…
+      on_phone: En su teléfono
+      on_phone_hint: Su teléfono muestra su rol.
+      role_for: "Rol de %{name}"
+      no_role: Sin rol todavía
+    player_menu:
+      label: "Opciones de %{name}"
+      eliminate: Sacarlo de la partida
+      eliminate_confirm: "¿Sacar a %{name} de la partida? A la mesa no se le dice por qué."
+      revive: Devolverlo a la partida
+      silence: Hoy no puede hablar
+      unsilence: Dejarlo hablar
+      restore: "Devolver %{ability}"
+      free: Liberar su lugar
+      free_confirm: "¿Liberar el lugar de %{name}? Su teléfono deja de mostrar su rol, y otro teléfono puede tomarlo."
+      remove: Quitarlo de la mesa
+    night:
+      heading: Noche %{day}
+      hint: Llama a cada rol por turno y toca a quién elige.
+      holders: "Despiertos: %{names}"
+      solo_prompt: "%{prompt} (%{name})"
+      no_target: Nadie
+      spent: Ya usó su poder de un solo uso. Llámalo igual, para que nadie lo note.
+      gone_night_kill: "A %{name} lo mataron la noche %{day}."
+      gone_day_vote: "A %{name} lo expulsaron el día %{day}."
+      gone_gm_override: "%{name} salió el día %{day}."
+      gone_revealed: Todos vieron su rol, así que no hace falta llamarlo.
+      gone_secret: Su rol sigue en secreto, así que llámalo como si siguiera aquí.
+      nobody_acts: Nadie que quede actúa de noche. Pasa directo a la mañana.
+      resolve: Llega la mañana
+    dawn:
+      heading: Amanecer del día %{day}
+      hint: La tele todavía muestra la noche. Lee esto en voz alta y luego empieza el día.
+      read_out: Leer en voz alta
+      protected_hint: "Solo para ti: esta noche protegieron a %{names}."
+      silenced_hint: "Solo para ti: %{names} no puede hablar hoy. Dilo, pero no por qué."
+      begin_day: Empezar el día
+    day:
+      heading: Día %{day}
+      hint: Deja hablar a la mesa. Abre la votación cuando estén listos.
+      open_voting: Abrir la votación
+    voting:
+      heading: La votación del día %{day}
+      hint: Elige por quién vota cada persona. Todos empiezan en Pasar, y Pasar también cuenta.
+      skip: Pasar
+      self: "%{name} (a sí mismo)"
+      tally_out: "%{name} queda fuera."
+      tally_nobody: Pasar tiene los mismos votos o más, así que nadie queda fuera.
+      tally_tie: Hay empate, así que nadie queda fuera.
+      tally_empty: Todos pasaron, así que nadie queda fuera.
+      tally_decree: "Por decreto, %{name} queda fuera."
+      resolve: Contar los votos
+    completed:
+      wins: "¡Ganó %{team}!"
+      ended_early: La partida terminó antes. Nadie ganó.
+      ended_on: Terminó el día %{day}.
+      reveal_heading: El rol de cada uno
+      rematch_heading: ¿Otra partida?
+      rematch_hint: Una partida nueva con la misma gente en los mismos asientos. Sus teléfonos siguen unidos.
+      rematch_button: Nueva partida, la misma gente
+      reopen: Deshacer el final
+      reopen_confirm: ¿Deshacer cómo terminó la partida? Vuelve al último paso, con lo anotado todavía ahí.
+    roster:
+      heading:
+        one: "En la mesa (siguen %{count} de %{total})"
+        other: "En la mesa (siguen %{count} de %{total})"
+      gm_only_hint: Solo tú ves estos roles.
+    gm_tools:
+      heading: ¿Te equivocaste?
+      reopen_hint: Vuelve un paso atrás (la última noche o votación), con lo anotado todavía ahí.
+      reopen: Deshacer el último paso
+      reopen_confirm: ¿Deshacer el último paso? Quien haya quedado fuera vuelve, y lo anotado se guarda para que lo corrijas.
+    event_log:
+      heading: Lo que pasó
+      gm_only: Con lo que solo tú sabes
+      day_label: Día %{day}
+      public: Se vio en la tele
+      public_hint: La mesa vio esto.
+      secret: Solo tú
+      secret_hint: Solo tú ves esto.
+
+  tvs:
+    show:
+      title: "La mesa de %{name}"
+    screen:
+      idle_title: Esperando la próxima partida
+      idle_body: "Esta pantalla sigue sola las partidas de %{name}. Déjala abierta."
+      join_heading: Únete desde tu teléfono
+      join_go: Ve a
+      join_type: y escribe
+      code_label: "Código: %{code}"
+      at_the_table:
+        one: 1 en la mesa
+        other: "%{count} en la mesa"
+      day: Día %{day}
+      phase:
+        night: Noche
+        dawn: Noche
+        day: Día
+        voting: Votación
+      wins: "¡Ganó %{team}!"
+      ended_early: La partida terminó antes
+      out: Fuera
+
+  plays:
+    new:
+      title: Unirse a una partida
+      heading: Unirse a una partida
+      intro: Escribe las cuatro letras de la tele, o pregúntale a quien lleva la partida.
+      code_label: Código de la partida
+      code_hint: Cuatro letras, como KQWX.
+      join: Unirme
+      back_heading: "Estás en %{name}"
+      back_body: Tu rol te espera.
+      back_button: Ver mi rol
+      gm_hint_html: "¿Llevas la partida? %{link}."
+      gm_link: Inicia sesión
+    show:
+      code: Código %{code}
+      who_heading: ¿Cuál eres tú?
+      who_intro: Toca tu nombre y tu teléfono mostrará tu rol. Solo el tuyo.
+      thats_me: Soy yo
+      all_taken: Todos en esta mesa ya tienen teléfono. Pídele al narrador que libere tu lugar si hace falta.
+      not_listed: ¿No estás en la lista?
+      add_heading: Añádete
+      name_label: Tu nombre
+      name_hint: Como todos te llaman, para que se vea fácil en la tele.
+      photo_label: Una foto (opcional)
+      photo_hint: Para la tele. Se achica en tu teléfono antes.
+      add_me: Añadirme a la partida
+    card:
+      code: Código %{code}
+      waiting: Esperando que el narrador reparta los roles
+      dealt: Tu rol está listo. La partida empieza pronto.
+      alive: Sigues en la partida
+      out: Quedaste fuera. Guarda tu rol en secreto hasta que termine la partida.
+      wins: "Fin de la partida: ¡ganó %{team}!"
+      ended: La partida terminó antes.
+      show: Ver mi rol
+      show_hint: Asegúrate de que nadie mire.
+      you_are: Eres
+      team: "Tu bando: %{team}"
+      hide: Ocultarlo otra vez
+      secret: Tu rol es solo tuyo. No enseñes la pantalla.
+      no_role: Todavía sin rol. Aparece aquí en cuanto el narrador reparta.
+      more: Más
+      photo_label: Tu foto
+      photo_hint: Se ve en la tele junto a tu nombre.
+      leave: Ese no soy yo
+      leave_confirm: "¿Devolver el lugar de %{name}? Tu teléfono deja de mostrar este rol."
+    flash:
+      no_game: "No hay ninguna partida con el código %{code}. Revisa las letras en la tele."
+      too_many: Demasiados intentos. Espera un minuto y vuelve a probar.
+      welcome: "Ya estás, %{name}."
+      seat_taken: Alguien acaba de tomar ese lugar. Elige tu nombre otra vez.
+      started: La partida ya empezó, así que nadie nuevo puede unirse. Pregúntale al narrador.
+      photo_saved: Foto guardada.
+      left: Devolviste el lugar.
+
+  account:
+    profile:
+      title: Tu cuenta
+      heading: Perfil
+      my_games: Mis partidas
+      photo_hint: Puedes recortarla antes de guardarla. Sin foto, se ven tus iniciales.
+      username: Dirección de la tele
+      username_hint_html: "La tele muestra tus partidas en %{address}. Corta y fácil de escribir con el control: minúsculas, números y guiones."
+      language: Idioma
+      language_auto: El mismo que este navegador
+      language_hint: Para ti y la pantalla de la tele de tus partidas. Los teléfonos de los jugadores siguen su propio idioma.
+      color: Tu color
+      save: Guardar perfil
+      version: Versión %{version}

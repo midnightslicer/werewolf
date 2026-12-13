@@ -1,0 +1,11 @@
+<% content_for :title, "Join #{app_name}" %>
+<h1>You're already signed in</h1>
+<p class="page-intro">
+  This invitation is for someone new to make an account, and you're signed in as
+  <strong><%= current_user.email %></strong>. If it's meant for someone else, pass the link on.
+  If it's for you with another email, sign out first.
+</p>
+<div class="form-actions">
+  <%= link_to "Back to my games", games_path, class: "btn btn-primary" %>
+  <%= button_to destroy_user_session_path, method: :delete, class: "btn btn-quiet" do %><%= icon_label(:log_out, "Sign out") %><% end %>
+</div>

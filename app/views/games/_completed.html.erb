@@ -1,0 +1,41 @@
+<%# The end: who won, everyone's role, and play again. Locals: game. %>
+<div class="phase-intro">
+  <h2><%= icon(:trophy) %><%= game.winning_team ? t(".wins", team: game.winning_team_name) : t(".ended_early") %></h2>
+  <p class="page-intro"><%= t(".ended_on", day: game.day_number) %></p>
+</div>
+
+<section class="form-card">
+  <h3><%= t(".reveal_heading") %></h3>
+  <ul class="reveal-list">
+    <% game.players.with_attached_photo.each do |player| %>
+      <li class="seat-row <%= "is-out" unless player.alive? %>">
+        <span class="seat-number"><%= player.seat_number %></span>
+        <%= player_avatar(player) %>
+        <div class="seat-main">
+          <span class="seat-name"><%= player.name %></span>
+          <span class="seat-meta">
+            <% if player.role_class %>
+              <span class="status-chip status-planned team-chip team-<%= player.role_class.team %>"><%= player.role_name %></span>
+              <span><%= game.t("teams.#{player.role_class.team}") %></span>
+            <% end %>
+            <% if player.alive? %>
+              <span class="status-chip status-completed"><%= icon(:heart) %><%= t("players.survived") %></span>
+            <% else %>
+              <span class="status-chip status-undone"><%= icon(:skull) %><%= t("players.died_#{player.eliminated_how}", day: player.eliminated_on_day) %></span>
+            <% end %>
+          </span>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>
+
+<section class="form-card">
+  <h3><%= t(".rematch_heading") %></h3>
+  <p><%= t(".rematch_hint") %></p>
+  <div class="form-actions">
+    <%= button_to game_rematch_path(game), method: :post, class: "btn btn-primary" do %><%= icon_label(:refresh, t(".rematch_button")) %><% end %>
+    <%= button_to game_phase_reopen_path(game), method: :post, class: "btn btn-quiet btn-small",
+                  form: { data: { turbo_confirm: t(".reopen_confirm") } } do %><%= icon_label(:undo, t(".reopen")) %><% end %>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<% content_for :title, t(".title", name: @game.name) %>
+<h1><%= t(".heading") %></h1>
+<div class="form-card">
+  <%= form_with model: @game do |f| %>
+    <%= render "shared/form_errors", object: @game %>
+    <%= render "games/settings_fields", f: f, game: @game %>
+    <div class="form-actions">
+      <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:save, t(".save")) %><% end %>
+      <%= link_to t("common.never_mind"), @game, class: "btn btn-quiet" %>
+    </div>
+  <% end %>
+</div>
+
+<section class="form-card">
+  <% if @game.active? %>
+    <h2><%= t(".end_heading") %></h2>
+    <div class="danger-zone">
+      <p><%= t(".end_hint") %></p>
+      <%= button_to game_ending_path(@game), method: :post, class: "btn btn-danger",
+                    form: { data: { turbo_confirm: t(".end_confirm", name: @game.name) } } do %><%= icon_label(:x, t(".end")) %><% end %>
+    </div>
+  <% else %>
+    <h2><%= t(".delete_heading") %></h2>
+    <div class="danger-zone">
+      <p><%= t(".delete_hint") %></p>
+      <%= button_to @game, method: :delete, class: "btn btn-danger",
+                    form: { data: { turbo_confirm: t(".delete_confirm", name: @game.name) } } do %><%= icon_label(:trash, t(".delete")) %><% end %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,13 @@
+<% content_for :title, t(".title") %>
+<h1><%= t(".title") %></h1>
+<p class="page-intro"><%= t(".intro") %></p>
+<div class="form-card">
+  <%= form_with model: @game do |f| %>
+    <%= render "shared/form_errors", object: @game %>
+    <%= render "games/settings_fields", f: f, game: @game %>
+    <div class="form-actions">
+      <%= f.button type: "submit", class: "btn btn-primary" do %><%= icon_label(:arrow_right, t(".submit")) %><% end %>
+      <%= link_to t("common.never_mind"), games_path, class: "btn btn-quiet" %>
+    </div>
+  <% end %>
+</div>

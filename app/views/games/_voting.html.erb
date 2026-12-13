@@ -1,0 +1,49 @@
+<%# Voting: one ballot per living player, in seat order. Each starts on
+    Skip, and an empty ballot counts as Skip (VoteResolver): the person
+    with the most votes goes out only with more votes than Skip. Anyone
+    can vote for anyone still in, themselves included. The tally at the
+    bottom says what will happen as the GM fills it in (vote_tally_controller).
+    A reopened vote comes back filled in. Locals: game. %>
+<% living = game.players.alive.with_attached_photo.to_a %>
+<% decree_available = Roles::Mayor.decree_available?(game) %>
+<% prior_ballots = game.votes.where(day_number: game.day_number).index_by(&:voter_player_id) %>
+<div class="phase-intro">
+  <h2><%= icon(:vote) %><%= t(".heading", day: game.day_number) %></h2>
+  <p class="page-intro"><%= t(".hint") %></p>
+</div>
+<%= form_with url: game_vote_resolution_path(game), class: "vote-form",
+      data: { controller: "vote-tally", vote_tally_skip_value: t(".skip"),
+              vote_tally_out_value: t(".tally_out"), vote_tally_nobody_value: t(".tally_nobody"),
+              vote_tally_tie_value: t(".tally_tie"), vote_tally_empty_value: t(".tally_empty"),
+              vote_tally_decree_value: t(".tally_decree") } do |f| %>
+  <ul class="ballot-list">
+    <% living.each do |voter| %>
+      <li class="ballot-row">
+        <%= player_avatar(voter) %>
+        <div class="ballot-main">
+          <%= label_tag "ballots_#{voter.id}", voter.name, class: "ballot-name" %>
+          <% voter.status_effects.each do |effect| %>
+            <span class="status-chip status-in_progress"><%= icon(:mic_off) %><%= t("effects.#{effect}") %></span>
+          <% end %>
+        </div>
+        <div class="ballot-choice">
+          <%= select_tag "ballots[#{voter.id}]",
+                options_for_select([ [ t(".skip"), "" ] ] + living.map { |p| [ p == voter ? t(".self", name: p.name) : p.name, p.id, { data: { name: p.name } } ] },
+                                   prior_ballots[voter.id]&.target_player_id),
+                id: "ballots_#{voter.id}", data: { vote_tally_target: "ballot", action: "vote-tally#update" } %>
+          <% if decree_available && voter.role_key == Roles::Mayor.key %>
+            <label class="inline-check decree-check">
+              <%= check_box_tag "ballots[mayor_decree]", "1", prior_ballots.values.any?(&:mayor_decree),
+                                data: { vote_tally_target: "decree", action: "vote-tally#update", voter: voter.id } %>
+              <%= game.t("roles.mayor.decree_checkbox") %>
+            </label>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <div class="form-actions sticky-actions vote-actions">
+    <p class="vote-tally" data-vote-tally-target="summary" aria-live="polite"></p>
+    <%= f.button type: "submit", class: "btn btn-primary btn-wide" do %><%= icon_label(:check, t(".resolve")) %><% end %>
+  </div>
+<% end %>

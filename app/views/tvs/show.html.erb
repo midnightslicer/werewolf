@@ -1,0 +1,4 @@
+<% content_for :title, t(".title", name: @user.display_name) %>
+<%# Live: User#broadcast_tv replaces #tv whenever the game changes. %>
+<%= turbo_stream_from @user, :tv %>
+<%= render "tvs/screen", user: @user, game: @game %>

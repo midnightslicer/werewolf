@@ -1,0 +1,20 @@
+<%# The join link, shown once right after it's made. Locals: invitation,
+    join_url (nil after the first view), resend_url. %>
+<% if join_url %>
+  <div class="form-card" data-controller="clipboard">
+    <div class="form-field">
+      <label for="invite_link">Join link</label>
+      <div class="copy-field">
+        <input type="text" id="invite_link" value="<%= join_url %>" readonly data-clipboard-target="source">
+        <button type="button" class="btn" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+      </div>
+      <small>
+        Works once and expires <%= invitation.expires_at.strftime("%b %-d") %>. This is the only time the link is shown;
+        lose it and you can make a new one.
+      </small>
+    </div>
+  </div>
+<% else %>
+  <p class="page-intro">The link was shown once, when it was made. Make a new one if you need it (the old one stops working).</p>
+  <%= button_to "Make a new link", resend_url, method: :post, class: "btn" if invitation.pending? %>
+<% end %>

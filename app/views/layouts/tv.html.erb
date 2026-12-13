@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= safe_join([content_for(:title), app_name].compact, " · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%# The GM's colour, so the TV feels like theirs. %>
+    <%= theme_tokens_tag(@user) %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+  <%# The TV: no nav, no tab bar, never scrolls (tv_fit_controller.js
+      shrinks the roster until the page fits the screen). %>
+  <body class="tv-body">
+    <main class="tv-page" data-controller="tv-fit resync">
+      <%= yield %>
+    </main>
+  </body>
+</html>

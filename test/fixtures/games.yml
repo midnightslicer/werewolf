@@ -1,0 +1,17 @@
+dinner_party:
+  user: gm
+  name: Dinner Party
+  status: completed
+  day_number: 3
+  winning_team: town
+  flavor: mafia
+  join_code: DNNR
+  updated_at: <%= 2.days.ago.iso8601 %>
+
+weeknight:
+  user: gm
+  name: Weeknight Warmup
+  status: setup
+  day_number: 0
+  flavor: werewolf
+  join_code: WKND

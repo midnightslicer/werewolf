@@ -1,0 +1,74 @@
+<%# The night: one card per role that acts at night, always in the role
+    list's order (Roles::REGISTRY), whoever has died, so the GM calls them
+    in the same order every night. Each is a row of player tiles in seat
+    order, plus "No one". A role with nobody left to act says why: voted
+    out (and whether the table saw the role) or killed at night (keep
+    calling it so nobody can tell). A reopened night comes back filled in
+    (PhaseReopener). Locals: game. %>
+<% living = game.players.alive.with_attached_photo.to_a %>
+<% prior_actions = game.night_actions.where(day_number: game.day_number).to_a %>
+<% active = game.active_night_roles %>
+<% in_play = game.roles_in_play %>
+<div class="phase-intro">
+  <h2><%= icon(:moon) %><%= t(".heading", day: game.day_number) %></h2>
+  <p class="page-intro"><%= t(".hint") %></p>
+</div>
+<%= form_with url: game_night_resolution_path(game), class: "night-form" do |f| %>
+  <% Roles::REGISTRY.values.select { |role| role.has_night_action? && in_play.include?(role) }.each do |role| %>
+    <% holders = game.players.select { |p| p.role_key == role.key } %>
+    <% if active.include?(role) %>
+      <% actors = role.independent_actors? ? holders.select(&:alive?) : [ nil ] %>
+      <% actors.each do |actor| %>
+        <% prior = prior_actions.find { |a| a.action_type == role.night_action_type && (actor.nil? || a.actor_player_id == actor.id) } %>
+        <% name = actor ? "targets[#{role.key}][#{actor.id}]" : "targets[#{role.key}]" %>
+        <fieldset class="form-card night-prompt team-<%= role.team %>">
+          <legend class="night-prompt-legend">
+            <span class="night-role"><%= role.display_name(game) %></span>
+            <span class="night-question"><%= actor ? t(".solo_prompt", prompt: role.night_prompt(game), name: actor.name) : role.night_prompt(game) %></span>
+            <small class="night-holders"><%= t(".holders", names: holders.select(&:alive?).map(&:name).to_sentence) %></small>
+          </legend>
+          <div class="target-tiles">
+            <% living.each do |target| %>
+              <label class="target-tile">
+                <%= radio_button_tag name, target.id, prior&.target_player_id == target.id, id: "#{name.parameterize}_#{target.id}" %>
+                <%= player_avatar(target) %>
+                <span class="target-name"><%= target.name %></span>
+              </label>
+            <% end %>
+            <label class="target-tile target-none">
+              <%= radio_button_tag name, "", prior.nil? || prior.target_player_id.nil?, id: "#{name.parameterize}_none" %>
+              <span class="person-avatar player-avatar" aria-hidden="true"><%= icon(:x) %></span>
+              <span class="target-name"><%= t(".no_target") %></span>
+            </label>
+          </div>
+        </fieldset>
+      <% end %>
+    <% else %>
+      <% gone = holders.reject(&:alive?) %>
+      <div class="night-note">
+        <span class="night-role"><%= role.display_name(game) %></span>
+        <% if holders.any?(&:alive?) %>
+          <span><%= t(".spent") %></span>
+        <% else %>
+          <% gone.each do |player| %>
+            <span class="night-note-line">
+              <%= icon(player.eliminated_how == "day_vote" ? :vote : :skull) %>
+              <%= t(".gone_#{player.eliminated_how}", name: player.name, day: player.eliminated_on_day) %>
+              <% if game.reveal_role_for?(player) %>
+                <strong><%= t(".gone_revealed") %></strong>
+              <% else %>
+                <strong><%= t(".gone_secret") %></strong>
+              <% end %>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <% if active.empty? %>
+    <p class="empty-hint"><%= t(".nobody_acts") %></p>
+  <% end %>
+  <div class="form-actions sticky-actions">
+    <%= f.button type: "submit", class: "btn btn-primary btn-wide" do %><%= icon_label(:sunrise, t(".resolve")) %><% end %>
+  </div>
+<% end %>

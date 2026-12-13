@@ -1,0 +1,10 @@
+<%# Undo the last step, for a typo. Per-player overrides are in each
+    player's menu on the roster. Locals: game. %>
+<section class="form-card">
+  <h3><%= icon(:undo) %><%= t(".heading") %></h3>
+  <div class="danger-zone">
+    <p><%= t(".reopen_hint") %></p>
+    <%= button_to game_phase_reopen_path(game), method: :post, class: "btn btn-quiet btn-small",
+                  form: { data: { turbo_confirm: t(".reopen_confirm") } } do %><%= icon_label(:undo, t(".reopen")) %><% end %>
+  </div>
+</section>

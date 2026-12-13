@@ -1,0 +1,31 @@
+# Devise users need email + encrypted_password. Each GM sees only their own
+# games. Every password is "password".
+<% password = Devise::Encryptor.digest(User, "password") %>
+
+# Runs the server, and games of their own.
+admin:
+  email: admin@example.com
+  encrypted_password: <%= password %>
+  first_name: Admin
+  last_name: User
+  username: ada
+  color: "#6366f1"
+  admin: true
+
+# A game master: owns the fixture games.
+gm:
+  email: gm@example.com
+  encrypted_password: <%= password %>
+  first_name: Grace
+  last_name: Miller
+  username: grace
+  color: "#22c55e"
+
+# Another game master: must never see (or touch) Grace's games.
+outsider:
+  email: outsider@example.com
+  encrypted_password: <%= password %>
+  first_name: Olivia
+  last_name: Garcia
+  username: olivia
+  color: "#f97316"

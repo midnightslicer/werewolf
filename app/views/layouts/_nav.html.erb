@@ -1,0 +1,37 @@
+<%# The brand is the way home: your games (on a phone, so is the tab bar's Games). %>
+<%= link_to (user_signed_in? ? games_path : new_user_session_path), class: "nav-brand",
+            "aria-current": ("page" if user_signed_in? && current_page?(games_path)) do %><%= icon(:moon) %><span><%= app_name %></span><% end %>
+<% if current_user %>
+  <%# On a phone these move to the tab bar along the bottom (layouts/_tab_bar).
+      Games is the brand here, and the account has the menu. %>
+  <div class="nav-links">
+    <% nav_pages[1..2].each do |label, icon_name, path, current| %>
+      <%= link_to icon_label(icon_name, label), path, "aria-current": ("page" if current),
+                  target: (icon_name == :tv ? "_blank" : nil), rel: (icon_name == :tv ? "noopener" : nil) %>
+    <% end %>
+  </div>
+  <%# Your photo (or initials) is the way into your account: a <details>
+      menu, so it opens without JS; the menu controller closes it on an
+      outside click or Escape. %>
+  <div class="nav-user">
+    <details class="user-menu" data-controller="menu" data-action="pointerdown@document->menu#outside keydown.esc@document->menu#close turbo:before-cache@document->menu#reset">
+      <summary class="user-menu-button" title="<%= current_user.display_name %>"
+               <%= "aria-current=page" if request.path.start_with?("/account", "/admin") %>>
+        <%= person_avatar(current_user, class: "nav-avatar") %>
+        <span class="visually-hidden"><%= t("nav.account_menu", name: current_user.display_name) %></span>
+        <%= icon(:chevron_down) %>
+      </summary>
+      <div class="user-menu-panel">
+        <div class="user-menu-header">
+          <strong><%= current_user.full_name %></strong>
+          <small><%= current_user.email %></small>
+        </div>
+        <%= link_to icon_label(:user, t("nav.your_account")), account_root_path %>
+        <% if current_user.admin? %>
+          <%= link_to icon_label(:shield, t("nav.admin")), admin_root_path %>
+        <% end %>
+        <%= button_to destroy_user_session_path, method: :delete do %><%= icon_label(:log_out, t("nav.sign_out")) %><% end %>
+      </div>
+    </details>
+  </div>
+<% end %>

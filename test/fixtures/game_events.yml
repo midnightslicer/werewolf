@@ -1,0 +1,35 @@
+started:
+  game: dinner_party
+  day_number: 1
+  phase: night
+  event_type: game_started
+  description: The game has begun. Night falls on day 1.
+  public: true
+  created_at: <%= 4.days.ago.iso8601 %>
+
+night_summary:
+  game: dinner_party
+  day_number: 2
+  phase: night
+  event_type: night_summary
+  description: Mafia targeted Carol.
+  public: false
+  created_at: <%= 4.days.ago.iso8601 %>
+
+found_dead:
+  game: dinner_party
+  day_number: 2
+  phase: night
+  event_type: found_dead
+  description: Carol was found dead.
+  public: true
+  created_at: <%= 3.days.ago.iso8601 %>
+
+voted_out:
+  game: dinner_party
+  day_number: 3
+  phase: voting
+  event_type: voted_out
+  description: Alice was voted out with 2 votes.
+  public: true
+  created_at: <%= 3.days.ago.iso8601 %>

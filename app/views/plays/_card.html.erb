@@ -1,0 +1,71 @@
+<%# A player's own card on their phone: their role (covered until they tap
+    it), its rules, and whether they're still in. Only ever this player's:
+    rendered for @me in PlaysController#show and over this seat's own
+    stream (Player#broadcast_card). Locals: player. %>
+<% game = player.game %>
+<div id="player_card" class="player-card-page">
+  <div class="play-intro">
+    <p class="play-kicker"><%= game.name %> · <%= t("plays.card.code", code: game.join_code) %></p>
+    <div class="profile-header">
+      <%= player_avatar(player, class: "profile-avatar") %>
+      <div class="profile-heading">
+        <h1><%= player.name %></h1>
+        <p class="meta-line">
+          <% if game.completed? %>
+            <%= icon(:trophy) %><%= game.winning_team ? t("plays.card.wins", team: game.winning_team_name) : t("plays.card.ended") %>
+          <% elsif !player.alive? %>
+            <%= icon(:skull) %><%= t("plays.card.out") %>
+          <% elsif game.setup? && player.role_key %>
+            <%= icon(:clock) %><%= t("plays.card.dealt") %>
+          <% elsif game.setup? %>
+            <%= icon(:clock) %><%= t("plays.card.waiting") %>
+          <% else %>
+            <%= icon(:heart) %><%= t("plays.card.alive") %>
+          <% end %>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <% if player.role_class %>
+    <% role = player.role_class %>
+    <%# Covered until tapped, and covered again with one more tap, so
+        whoever's next to you can't read it. Without JS it's a <details>. %>
+    <details class="role-card team-<%= role.team %>" data-controller="role-card">
+      <summary class="role-card-cover">
+        <span class="role-card-cover-icon"><%= icon(:eye) %></span>
+        <span class="role-card-cover-text"><%= t("plays.card.show") %></span>
+        <small><%= t("plays.card.show_hint") %></small>
+      </summary>
+      <div class="role-card-face">
+        <p class="role-card-kicker"><%= t("plays.card.you_are") %></p>
+        <h2 class="role-card-name"><%= role.display_name(game) %></h2>
+        <p class="role-card-team"><%= t("plays.card.team", team: game.t("teams.#{role.team}")) %></p>
+        <div class="role-card-rules">
+          <%= simple_format(role.rules(game), {}, wrapper_tag: "p") %>
+        </div>
+        <button type="button" class="btn btn-quiet btn-block" data-action="role-card#hide"><%= icon_label(:eye_off, t("plays.card.hide")) %></button>
+      </div>
+    </details>
+    <% unless game.completed? %>
+      <p class="play-footnote"><%= t("plays.card.secret") %></p>
+    <% end %>
+  <% elsif !game.completed? %>
+    <div class="empty-state">
+      <%= icon(:layers) %>
+      <p><%= t("plays.card.no_role") %></p>
+    </div>
+  <% end %>
+
+  <% unless game.completed? %>
+    <details class="help-details play-extras">
+      <summary><%= t("plays.card.more") %></summary>
+      <%= form_with model: player, url: play_photo_path(game.join_code), method: :patch, scope: :player, multipart: true do |f| %>
+        <%= render "shared/photo_picker", form: f, attribute: :photo, preview: player_avatar(player), autosave: true,
+                   label: t("plays.card.photo_label"), hint: t("plays.card.photo_hint") %>
+      <% end %>
+      <%= button_to play_seat_path(game.join_code), method: :delete, class: "btn btn-quiet btn-small",
+                    form: { data: { turbo_confirm: t("plays.card.leave_confirm", name: player.name) } } do %><%= icon_label(:undo, t("plays.card.leave")) %><% end %>
+    </details>
+  <% end %>
+</div>

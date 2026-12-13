@@ -1,0 +1,22 @@
+<% content_for :title, t("account.profile.title") %>
+<div class="page-header">
+  <h1><%= t("account.profile.title") %></h1>
+  <%= link_to games_path, class: "btn btn-quiet btn-small" do %><%= icon_label(:layers, t("account.profile.my_games")) %><% end %>
+</div>
+
+<div class="account-page">
+<section class="account-section">
+  <h2><%= t("account.profile.heading") %></h2>
+  <%= render "shared/form_errors", object: @user if @user.errors.any? && !@user.errors.include?(:password) && !@user.errors.include?(:current_password) %>
+  <%= render "shared/profile_form", user: @user, url: account_profile_path %>
+</section>
+
+<%= render "hearth_auth/account/security", user: @user %>
+
+<%# The version; tapping it shows what's new again (layouts/_changelog). %>
+<p class="app-version">
+  <button type="button" class="btn btn-quiet btn-small" data-changelog-open aria-haspopup="dialog">
+    <%= icon_label(:sparkles, t("account.profile.version", version: AppVersion::CURRENT)) %>
+  </button>
+</p>
+</div>

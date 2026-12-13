@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <%# safe_join: content_for is already escaped; a plain join would escape it twice. %>
+    <title><%= safe_join([content_for(:title), app_name].compact, " · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="application-name" content="<%= app_name %>">
+    <%# The browser bar colour: --surface, light then dark, from the signed-in person's theme (ThemeHelper). %>
+    <meta name="theme-color" content="<%= theme_surface(:light) %>" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="<%= theme_surface(:dark) %>" media="(prefers-color-scheme: dark)">
+    <%# Nothing here is for search engines. %>
+    <meta name="robots" content="noindex, nofollow">
+    <%# same-origin, not no-referrer: with no-referrer a plain form post sends
+        "Origin: null", which Rails's CSRF origin check refuses. %>
+    <meta name="referrer" content="same-origin">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%# Pages that redirect back to themselves (every game action) and live
+        refreshes patch the page in place instead of repainting it. %>
+    <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <%# Hearth Auth's sign-in, passkey and two-step styles come from the gem. %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "hearth_auth", "data-turbo-track": "reload" %>
+    <%# Their profile colour, as accent and tint tokens (after the stylesheet, so it wins). %>
+    <%= theme_tokens_tag %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <%# data-signed-in: application.js empties Turbo's page cache on a signed-out
+      page, so Back after signing out can't show the last person's games.
+      keep-draft: live refreshes (players joining, another device moving the
+      game on) never wipe a half-typed field. %>
+  <body <%= "data-signed-in" if user_signed_in? %>
+        data-controller="keep-draft resync" data-action="turbo:before-morph-element->keep-draft#keep turbo:submit-start->keep-draft#sent">
+    <nav class="nav">
+      <div class="nav-inner">
+        <%= render "layouts/nav" %>
+      </div>
+    </nav>
+
+    <%# Flashes float over the page in the bottom corner, so they never push
+        it around; each goes away by itself (toast_controller.js). %>
+    <div class="overlay-stack">
+      <div class="flash-stack" id="flash">
+        <%= flash_message(notice, :notice) if notice %>
+        <%= flash_message(alert, :alert) if alert %>
+      </div>
+    </div>
+
+    <main class="container">
+      <%= yield %>
+    </main>
+
+    <% if user_signed_in? %>
+      <%= render "layouts/tab_bar" %>
+      <%= render "layouts/changelog" %>
+    <% end %>
+    <%= render "layouts/confirm" %>
+  </body>
+</html>

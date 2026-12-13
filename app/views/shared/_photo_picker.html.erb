@@ -1,0 +1,62 @@
+<%# A photo field with a crop step (photo_upload_controller.js), shared by
+    profile photos. Locals:
+      form       the FormBuilder
+      attribute  :avatar or :photo (the model uses `small_photo`)
+      preview    what the preview shows now (photo or fallback)
+      shape      :round (faces, default) or :square (places)
+      autosave   save the form as soon as a photo is cropped (default false)
+      style      inline custom properties for a round preview (optional)
+      label      the field's label (default "Photo")
+      hint       the line under the buttons %>
+<% record = form.object
+   shape = local_assigns.fetch(:shape, :round)
+   saved = record.public_send(:"#{attribute}_saved?")
+   uid = "#{record.model_name.param_key}_#{attribute}" %>
+<div class="form-field" data-controller="photo-upload"
+     data-photo-upload-shape-value="<%= shape %>"
+     data-photo-upload-size-value="<%= shape == :square ? 480 : 256 %>"
+     data-photo-upload-autosave-value="<%= local_assigns.fetch(:autosave, false) %>"
+     data-photo-upload-unreadable-value="<%= t("photo_picker.unreadable") %>">
+  <%= form.label attribute, local_assigns[:label] || t("photo_picker.label") %>
+  <div class="avatar-picker">
+    <span class="<%= shape == :square ? 'place-photo' : 'person-avatar' %> avatar-preview" aria-hidden="true"
+          data-color-preview data-photo-upload-target="preview" style="<%= local_assigns[:style] %>"><%= preview %></span>
+    <div class="avatar-controls">
+      <%= form.file_field attribute, accept: SmallPhoto::TYPES.join(","),
+                          data: { photo_upload_target: "input", action: "change->photo-upload#open" } %>
+      <%# Shown by the controller; without JS the plain file input stays. %>
+      <button type="button" class="btn btn-small" hidden
+              data-photo-upload-target="choose" data-action="photo-upload#choose">
+        <%= icon_label(:camera, saved ? t("photo_picker.change") : t("photo_picker.choose")) %>
+      </button>
+      <% if saved %>
+        <label class="inline-check">
+          <%= form.check_box :"remove_#{attribute}", data: { photo_upload_target: "remove" } %>
+          <%= t("photo_picker.remove") %>
+        </label>
+      <% end %>
+      <small><%= local_assigns[:hint] || t("photo_picker.hint") %></small>
+      <p class="flash-alert" data-photo-upload-target="error" role="alert" hidden></p>
+    </div>
+  </div>
+
+  <dialog class="crop-dialog" aria-labelledby="<%= uid %>_crop_title"
+          data-photo-upload-target="dialog" data-action="close->photo-upload#closed">
+    <h2 id="<%= uid %>_crop_title"><%= t("photo_picker.crop_title") %></h2>
+    <p class="crop-hint"><%= t("photo_picker.crop_hint") %></p>
+    <canvas class="crop-stage" tabindex="0" role="img" aria-label="<%= t("photo_picker.crop_area") %>"
+            data-photo-upload-target="canvas"
+            data-action="pointerdown->photo-upload#grab pointermove->photo-upload#move pointerup->photo-upload#release pointercancel->photo-upload#release wheel->photo-upload#wheel keydown->photo-upload#nudge"></canvas>
+    <div class="crop-zoom">
+      <%= icon(:zoom_out) %>
+      <label class="visually-hidden" for="<%= uid %>_crop_zoom"><%= t("photo_picker.zoom") %></label>
+      <input type="range" id="<%= uid %>_crop_zoom" min="1" max="4" step="0.01" value="1"
+             data-photo-upload-target="zoom" data-action="input->photo-upload#zoomed">
+      <%= icon(:zoom_in) %>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-primary" data-action="photo-upload#apply"><%= icon_label(:check, t("photo_picker.use")) %></button>
+      <button type="button" class="btn btn-quiet" data-action="photo-upload#cancel"><%= t("photo_picker.never_mind") %></button>
+    </div>
+  </dialog>
+</div>

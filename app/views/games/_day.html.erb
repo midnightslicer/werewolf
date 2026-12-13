@@ -1,0 +1,8 @@
+<%# Day: the table talks. Locals: game. %>
+<div class="phase-intro">
+  <h2><%= icon(:sun) %><%= t(".heading", day: game.day_number) %></h2>
+  <p class="page-intro"><%= t(".hint") %></p>
+</div>
+<div class="form-actions sticky-actions">
+  <%= button_to game_phase_advance_path(game), method: :post, class: "btn btn-primary btn-wide" do %><%= icon_label(:vote, t(".open_voting")) %><% end %>
+</div>

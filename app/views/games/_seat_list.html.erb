@@ -1,0 +1,75 @@
+<%# The table in seat order. Setup (editable): set roles by hand, remove
+    people, free a seat a phone took by mistake. In play: roles (GM only),
+    who's out and how, and each player's GM tools in a small menu.
+    Either way the seats can be put in order: drag the grip (desktop), or
+    "Tap in seat order" (phones), then tap each person going round the
+    table. Locals: game, players, editable. %>
+<div data-controller="seat-tap">
+<% if players.size > 1 %>
+  <div class="seat-tools" data-seat-tap-target="tools">
+    <button type="button" class="btn btn-quiet btn-small" data-action="seat-tap#start" data-seat-tap-target="startButton">
+      <%= icon_label(:list, t("games.seat_list.tap_order")) %>
+    </button>
+  </div>
+<% end %>
+  <%# Tap mode's bar: what to do, and the buttons to finish. %>
+  <div class="seat-tap-bar" data-seat-tap-target="bar" hidden>
+    <p data-seat-tap-target="prompt" data-first="<%= t("games.seat_list.tap_first") %>"
+       data-next="<%= t("games.seat_list.tap_next") %>" aria-live="polite"><%= t("games.seat_list.tap_first") %></p>
+    <%= form_with url: game_seating_path(game), method: :patch, data: { seat_tap_target: "form" } do |f| %>
+      <div class="form-actions">
+        <%= f.button type: "submit", class: "btn btn-primary btn-small" do %><%= icon_label(:check, t("games.seat_list.tap_save")) %><% end %>
+        <button type="button" class="btn btn-quiet btn-small" data-action="seat-tap#cancel"><%= t("common.never_mind") %></button>
+      </div>
+    <% end %>
+  </div>
+  <p id="seat-status" class="visually-hidden" role="status"></p>
+  <ol class="seat-list" data-controller="sortable" data-sortable-url-value="<%= game_seating_path(game) %>"
+      data-sortable-status-value="seat-status" data-sortable-moved-value="<%= t("games.seat_list.moved") %>"
+      data-sortable-failed-value="<%= t("games.seat_list.save_failed") %>" data-seat-tap-target="list">
+    <% players.each do |player| %>
+      <li class="seat-row <%= "is-out" unless player.alive? %> <%= "is-sortable" if players.size > 1 %>"
+          id="<%= dom_id(player) %>" data-sortable-target="item" data-seat-tap-target="item" data-id="<%= player.id %>"
+          <% if players.size > 1 %>data-action="pointerdown->sortable#press click->seat-tap#pick"<% end %>>
+        <% if players.size > 1 %>
+          <button type="button" class="sort-handle" data-action="keydown->sortable#nudge"
+                  aria-label="<%= t("games.seat_list.move", name: player.name) %>" title="<%= t("games.seat_list.drag") %>"><%= icon(:grip) %></button>
+        <% end %>
+        <span class="seat-number" data-seat-tap-target="number"><%= player.seat_number %></span>
+        <%= player_avatar(player) %>
+        <div class="seat-main">
+          <span class="seat-name"><%= player.name %></span>
+          <span class="seat-meta">
+            <% if player.claimed? %>
+              <span class="status-chip status-completed" title="<%= t("games.seat_list.on_phone_hint") %>"><%= icon(:smartphone) %><%= t("games.seat_list.on_phone") %></span>
+            <% end %>
+            <% unless editable %>
+              <% if player.role_class %><span class="status-chip status-planned team-chip team-<%= player.role_class.team %>"><%= player.role_name %></span><% end %>
+              <% if player.alive? %>
+                <% player.status_effects.each do |effect| %>
+                  <span class="status-chip status-in_progress"><%= icon(:mic_off) %><%= t("effects.#{effect}") %></span>
+                <% end %>
+              <% else %>
+                <span class="status-chip status-undone"><%= icon(:skull) %><%= t("players.died_#{player.eliminated_how}", day: player.eliminated_on_day) %></span>
+              <% end %>
+              <% if player.one_use_ability %>
+                <span class="status-chip <%= player.one_use_available? ? "status-completed" : "status-undone is-spent" %>"><%= t("abilities.#{player.one_use_ability}") %></span>
+              <% end %>
+            <% end %>
+          </span>
+        </div>
+        <div class="seat-actions">
+          <% if editable %>
+            <%= form_with model: [ game, player ], class: "role-select-form" do |f| %>
+              <%= f.label :role_key, t("games.seat_list.role_for", name: player.name), class: "visually-hidden" %>
+              <%= f.select :role_key,
+                    options_for_select(Roles::REGISTRY.map { |key, role| [ role.display_name(game), key ] }, player.role_key),
+                    { include_blank: t("games.seat_list.no_role") }, onchange: "this.form.requestSubmit()" %>
+            <% end %>
+          <% end %>
+          <%= render "games/player_menu", game: game, player: player, editable: editable %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+</div>

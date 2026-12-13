@@ -1,0 +1,51 @@
+<% content_for :title, @game.name %>
+<% if @me %>
+  <%# Live: this seat's own stream (Player#card_stream), so a new deal or
+      being voted out shows without a reload, and a seat the GM frees goes
+      quiet here. %>
+  <%= turbo_stream_from(*@me.card_stream) %>
+  <%= render "plays/card", player: @me %>
+<% else %>
+  <div class="play-intro">
+    <p class="play-kicker"><%= @game.name %> · <%= t(".code", code: @game.join_code) %></p>
+    <h1><%= t(".who_heading") %></h1>
+    <p class="page-intro"><%= t(".who_intro") %></p>
+  </div>
+  <% if @open_seats.any? %>
+    <ul class="seat-picker">
+      <% @open_seats.each do |player| %>
+        <li>
+          <%= button_to play_seat_path(@game.join_code), params: { player_id: player.id }, class: "seat-choice" do %>
+            <%= player_avatar(player) %>
+            <span class="seat-choice-name"><%= player.name %></span>
+            <span class="seat-choice-action"><%= t(".thats_me") %><%= icon(:arrow_right) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% elsif !@game.setup? %>
+    <div class="empty-state">
+      <%= icon(:users) %>
+      <p><%= t(".all_taken") %></p>
+    </div>
+  <% end %>
+
+  <% if @game.setup? %>
+    <section class="form-card add-self">
+      <h2><%= @open_seats.any? ? t(".not_listed") : t(".add_heading") %></h2>
+      <%= form_with model: @player, url: play_join_path(@game.join_code), method: :post, scope: :player, multipart: true do |f| %>
+        <%= render "shared/form_errors", object: @player %>
+        <div class="form-field">
+          <%= f.label :name, t(".name_label") %>
+          <%= f.text_field :name, required: true, maxlength: 40, autocomplete: "given-name", autofocus: @open_seats.none? %>
+          <small><%= t(".name_hint") %></small>
+        </div>
+        <%= render "shared/photo_picker", form: f, attribute: :photo, preview: initials(@player.name.presence || "?"),
+                   label: t(".photo_label"), hint: t(".photo_hint") %>
+        <div class="form-actions">
+          <%= f.button type: "submit", class: "btn btn-primary btn-block" do %><%= icon_label(:user_plus, t(".add_me")) %><% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>

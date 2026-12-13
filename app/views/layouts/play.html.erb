@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= safe_join([content_for(:title), app_name].compact, " · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <meta name="theme-color" content="<%= theme_surface(:light, nil) %>" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="<%= theme_surface(:dark, nil) %>" media="(prefers-color-scheme: dark)">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+  <%# A player's phone: no account, no nav. Just the app's name, the page,
+      and flashes. Signed out, so application.js keeps nothing in Turbo's
+      cache: Back can't show a card on a phone passed round the table. %>
+  <body class="play-body"
+        data-controller="keep-draft resync" data-action="turbo:before-morph-element->keep-draft#keep turbo:submit-start->keep-draft#sent">
+    <header class="play-header">
+      <%= link_to new_play_path, class: "nav-brand" do %><%= icon(:moon) %><span><%= app_name %></span><% end %>
+    </header>
+    <div class="overlay-stack">
+      <div class="flash-stack" id="flash">
+        <%= flash_message(notice, :notice) if notice %>
+        <%= flash_message(alert, :alert) if alert %>
+      </div>
+    </div>
+    <main class="container play-page">
+      <%= yield %>
+    </main>
+  </body>
+</html>
