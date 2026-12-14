@@ -9,6 +9,11 @@
 # Keep config/locales/es.yml in step: test/i18n_completeness_test.rb fails
 # when the two files have different keys.
 en:
+  shared:
+    join_game_banner:
+      heading: "Playing a game?"
+      body: "You don't need an account. Type the code on the TV."
+      button: "Join a game"
   language_name: English
 
   date:

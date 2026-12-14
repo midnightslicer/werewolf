@@ -3,7 +3,7 @@
 en:
   hearth_auth:
     sessions:
-      no_account: "New here? Accounts are by invitation; ask whoever runs this server for a link. Playing a game? You don't need an account: go to /play and type the game's code."
+      no_account: "New here? Accounts are by invitation; ask whoever runs this server for a link."
     setup:
       heading: "Welcome! Let's set up Werewolf"
       intro: "This takes about a minute. You'll be the admin: you can run games straight away, and invite other game masters later."

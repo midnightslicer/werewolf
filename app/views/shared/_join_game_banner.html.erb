@@ -1,0 +1,12 @@
+<%# On the sign-in page (where "/" sends anyone signed out): most people who
+    land there are players, who don't need an account. %>
+<div class="invite-banner join-game-banner">
+  <span class="banner-icon"><%= icon(:arrow_right) %></span>
+  <div>
+    <strong><%= t("shared.join_game_banner.heading") %></strong>
+    <p><%= t("shared.join_game_banner.body") %></p>
+  </div>
+  <div class="invite-actions">
+    <%= link_to new_play_path, class: "btn btn-primary" do %><%= icon_label(:arrow_right, t("shared.join_game_banner.button")) %><% end %>
+  </div>
+</div>

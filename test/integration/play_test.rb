@@ -153,4 +153,16 @@ class PlayTest < ActionDispatch::IntegrationTest
     get player_photo_path("not-signed")
     assert_response :not_found
   end
+  test "signed out, / leads to a sign-in page that offers to join a game first" do
+    get "/"
+    follow_redirect!
+    assert_select ".join-game-banner a[href='#{new_play_path}']", text: /Join a game/
+  end
+
+  test "signed in, there's no join banner" do
+    sign_in users(:gm)
+    get new_user_session_path
+    follow_redirect! while response.redirect?
+    assert_select ".join-game-banner", count: 0
+  end
 end

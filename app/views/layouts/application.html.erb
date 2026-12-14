@@ -55,6 +55,9 @@
     </div>
 
     <main class="container">
+      <% if !user_signed_in? && controller.is_a?(HearthAuth::SessionsController) && action_name == "new" %>
+        <%= render "shared/join_game_banner" %>
+      <% end %>
       <%= yield %>
     </main>
 

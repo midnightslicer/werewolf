@@ -2,6 +2,11 @@
 # nota de arriba en ese archivo): las claves sueltas son las de una partida
 # de Mafia, y flavors.werewolf las de una partida de hombres lobo.
 es:
+  shared:
+    join_game_banner:
+      heading: "¿Vienes a jugar?"
+      body: "No necesitas cuenta. Escribe el código de la tele."
+      button: "Unirse a una partida"
   language_name: Español
 
   date:
