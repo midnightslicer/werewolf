@@ -65,7 +65,7 @@ class Player < ApplicationRecord
   # freed or given back tells the phone that held it, which then shows the
   # seat picker.
   after_update_commit :broadcast_card,
-    if: -> { saved_change_to_role_key? || saved_change_to_alive? || saved_change_to_name? }
+    if: -> { saved_change_to_role_key? || saved_change_to_alive? || saved_change_to_name? || saved_change_to_claim_pending? }
   after_update_commit -> { broadcast_refresh_to self, :card, claim_digest_before_last_save },
     if: -> { saved_change_to_claim_digest? && claim_digest_before_last_save.present? }
 
@@ -82,6 +82,10 @@ class Player < ApplicationRecord
   def role_name = role_class&.display_name(game)
 
   def claimed? = claim_digest.present?
+
+  # A phone that took this seat after the game started, waiting for the GM
+  # to say it's really them. Until then it sees no role (plays/_card).
+  def awaiting_approval? = claimed? && claim_pending?
 
   def claimed_by?(device_token)
     claimed? && ActiveSupport::SecurityUtils.secure_compare(claim_digest, self.class.digest_device(device_token).to_s)

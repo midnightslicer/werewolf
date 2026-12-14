@@ -97,7 +97,10 @@ class User < ApplicationRecord
   # Re-renders the TV for whatever tv_game is now, in the GM's language.
   def broadcast_tv
     I18n.with_locale(locale.presence || I18n.default_locale) do
-      broadcast_replace_to [ self, :tv ], target: "tv", partial: "tvs/screen", locals: { user: self, game: tv_game }
+      # Morphed, not swapped: the photos and the roster's fitted layout
+      # (tv_fit_controller.js) stay put, and only what changed updates.
+      broadcast_replace_to [ self, :tv ], target: "tv", partial: "tvs/screen", locals: { user: self, game: tv_game },
+        attributes: { method: :morph }
     end
   end
 

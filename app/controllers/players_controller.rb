@@ -51,8 +51,16 @@ class PlayersController < GmController
   # lets go of it (its card goes blank there), so another phone can claim it.
   def unclaim
     player = @game.players.find(params[:id])
-    player.update!(claim_digest: nil)
+    player.update!(claim_digest: nil, claim_pending: false)
     redirect_to @game, notice: t("flash.players.unclaimed", name: player.name), status: :see_other
+  end
+
+  # PATCH /games/:game_id/players/:id/claim: the GM says the phone that just
+  # took this seat really is that person, so it may show their role.
+  def approve_claim
+    player = @game.players.find(params[:id])
+    player.update!(claim_pending: false) if player.claimed?
+    redirect_to @game, notice: t("flash.players.approved", name: player.name), status: :see_other
   end
 
   private

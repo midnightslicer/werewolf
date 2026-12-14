@@ -378,6 +378,7 @@ es:
       role_set: "%{name} ahora es %{role}."
       unassigned: sin rol
       removed: "Se quitó a %{name} de la mesa."
+      approved: "El teléfono de %{name} ya muestra su rol."
       unclaimed: "Se liberó el lugar de %{name}. Su teléfono ya no muestra su rol; otro teléfono puede tomarlo."
     seatings:
       saved: Orden de los asientos guardado.
@@ -495,6 +496,10 @@ es:
       settings: Ajustes
       code: Código
       join_hint: La gente se une en %{address} con este código.
+      claim_heading: "Un teléfono acaba de tomar el lugar de %{name}"
+      claim_body: "¿De verdad es el teléfono de %{name}? Solo mostrará su rol cuando lo confirmes."
+      claim_approve: "Sí, es %{name}"
+      claim_reject: No es su teléfono
     setup:
       join_heading: Los jugadores se unen desde sus teléfonos
       join_body_html: "Van a %{address} y escriben %{code}. Pueden tocar su nombre o añadirse con una foto. También está en la tele."
@@ -535,6 +540,7 @@ es:
       moved: "%{name} pasó al asiento %{seat} de %{total}."
       save_failed: No se pudo guardar ese orden. Recargando…
       on_phone: En su teléfono
+      awaiting: Teléfono esperando tu OK
       on_phone_hint: Su teléfono muestra su rol.
       role_for: "Rol de %{name}"
       no_role: Sin rol todavía
@@ -586,8 +592,8 @@ es:
       self_tag: a sí mismo
       votes_for: "%{name} vota por"
       tally_out: "%{name} queda fuera."
-      tally_nobody: Pasar tiene los mismos votos o más, así que nadie queda fuera.
-      tally_tie: Hay empate, así que nadie queda fuera.
+      tally_nobody: Pasar tiene más votos, así que nadie queda fuera.
+      tally_tie: "%{names} empatan, así que nadie queda fuera."
       tally_empty: Todos pasaron, así que nadie queda fuera.
       tally_decree: "Por decreto, %{name} queda fuera."
       resolve: Contar los votos
@@ -644,7 +650,10 @@ es:
         voting: Votación
       wins: "¡Ganó %{team}!"
       ended_early: La partida terminó antes
-      out: Fuera
+      out: Sin vida
+      nights:
+        one: Duró 1 noche
+        other: "Duró %{count} noches"
       join_footer_html: "Únete en %{address} con el código %{code}"
 
   plays:
@@ -678,7 +687,8 @@ es:
       waiting: Esperando que empiece la partida
       until_night: Tu rol aparece aquí cuando empiece la primera noche.
       alive: Sigues en la partida
-      out: Quedaste fuera. Guarda tu rol en secreto hasta que termine la partida.
+      out: Has muerto. Guarda tu rol en secreto hasta que termine la partida.
+      awaiting_approval: Esperando a que el narrador confirme que eres tú. Tu rol aparecerá aquí cuando lo haga.
       wins: "Fin de la partida: ¡ganó %{team}!"
       ended: La partida terminó antes.
       show: Ver mi rol
@@ -696,6 +706,7 @@ es:
       no_game: "No hay ninguna partida con el código %{code}. Revisa las letras en la tele."
       too_many: Demasiados intentos. Espera un minuto y vuelve a probar.
       welcome: "Ya estás, %{name}."
+      ask_gm: "Pídele al narrador que deje entrar a tu teléfono como %{name}."
       seat_taken: Alguien acaba de tomar ese lugar. Elige tu nombre otra vez.
       started: La partida ya empezó, así que nadie nuevo puede unirse. Pregúntale al narrador.
       photo_saved: Foto guardada.

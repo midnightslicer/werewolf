@@ -40,7 +40,9 @@
         <div class="seat-main">
           <span class="seat-name"><%= player.name %></span>
           <span class="seat-meta">
-            <% if player.claimed? %>
+            <% if player.awaiting_approval? %>
+              <span class="status-chip status-in_progress"><%= icon(:smartphone) %><%= t("games.seat_list.awaiting") %></span>
+            <% elsif player.claimed? %>
               <span class="status-chip status-completed" title="<%= t("games.seat_list.on_phone_hint") %>"><%= icon(:smartphone) %><%= t("games.seat_list.on_phone") %></span>
             <% end %>
             <% unless editable %>

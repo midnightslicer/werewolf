@@ -22,6 +22,24 @@
   </div>
 </div>
 
+<%# A phone took a seat after the game started: it shows no role until
+    the GM says it's really that person. %>
+<% unless @game.setup? || @game.completed? %>
+  <% @game.players.select(&:awaiting_approval?).each do |player| %>
+    <div class="invite-banner claim-banner" role="alert">
+      <span class="banner-icon"><%= icon(:smartphone) %></span>
+      <div>
+        <strong><%= t(".claim_heading", name: player.name) %></strong>
+        <p><%= t(".claim_body", name: player.name) %></p>
+        <div class="form-actions">
+          <%= button_to claim_game_player_path(@game, player), method: :patch, class: "btn btn-primary btn-small" do %><%= icon_label(:check, t(".claim_approve", name: player.name)) %><% end %>
+          <%= button_to claim_game_player_path(@game, player), method: :delete, class: "btn btn-quiet btn-small" do %><%= icon_label(:x, t(".claim_reject")) %><% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
 <%= render "games/#{@game.status}", game: @game %>
 
 <% unless @game.setup? %>

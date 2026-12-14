@@ -84,12 +84,13 @@ class VoteResolver
     top_count = tally.values.max
     leaders = tally.select { |_, count| count == top_count }.keys
 
-    if skips >= top_count
+    # Skip level with the leader is a tie (no one goes out), not a win for Skip.
+    if skips > top_count
       @game.log_event!(event_type: "no_elimination", description: @game.t("events.skipped", count: skips), public: true)
       return
     end
 
-    if leaders.size > 1
+    if leaders.size > 1 || skips == top_count
       @game.log_event!(event_type: "no_elimination", description: @game.t("events.tie"), public: true)
       return
     end

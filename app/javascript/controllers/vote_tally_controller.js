@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus"
 // The running tally underneath, "Sam 3 · Skip 5", and what that means, is
 // counted the way VoteResolver will: Skip (and any empty ballot) is counted
 // like a candidate, the top name goes out only with more votes than Skip,
-// and a tie at the top means no one does. A Mayor's decree overrides it
+// and a tie at the top (Skip included) means no one does. A Mayor's decree overrides it
 // all. Just a preview: the server decides.
 export default class extends Controller {
   static targets = ["row", "picker", "current", "decree", "summary"]
@@ -86,12 +86,22 @@ export default class extends Controller {
       outcome = this.emptyValue
     } else {
       const top = ranked[0][1]
-      const leaders = ranked.filter(([, count]) => count === top)
-      if (skips >= top) outcome = this.nobodyValue
-      else if (leaders.length > 1) outcome = this.tieValue
-      else outcome = this.outValue.replace("%{name}", ranked[0][0])
+      const leaders = ranked.filter(([, count]) => count === top).map(([name]) => name)
+      if (skips === top) leaders.push(this.skipValue)
+      if (skips > top) outcome = this.nobodyValue
+      else if (leaders.length > 1) outcome = this.tieValue.replace("%{names}", this.list(leaders))
+      else outcome = this.outValue.replace("%{name}", leaders[0])
     }
     this.summaryTarget.textContent = `${parts.join(" · ")}. ${outcome}`
+  }
+
+  // "Sam and Skip", "Sam, Alex and Skip", in the page's language.
+  list(names) {
+    try {
+      return new Intl.ListFormat(document.documentElement.lang || undefined, { type: "conjunction" }).format(names)
+    } catch {
+      return names.join(", ")
+    }
   }
 
   // The name this row's ballot is for, or null for Skip.

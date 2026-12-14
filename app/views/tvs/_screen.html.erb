@@ -30,9 +30,9 @@
     </div>
     <% if game.players.any? %>
       <p class="tv-count"><%= t("tvs.screen.at_the_table", count: game.players.size) %></p>
-      <ul class="tv-roster" data-tv-fit-target="roster">
+      <ul class="tv-roster" id="tv_roster" data-tv-fit-target="roster">
         <% game.players.with_attached_photo.each do |player| %>
-          <li class="tv-player<%= " is-joined" if player.claimed? %>">
+          <li class="tv-player<%= " is-joined" if player.claimed? %>" id="<%= dom_id(player, :tv) %>">
             <%= player_avatar(player) %>
             <span class="tv-player-name"><%= player.name %></span>
           </li>
@@ -41,7 +41,7 @@
     <% end %>
   <% else %>
     <header class="tv-header">
-      <p class="tv-kicker"><%= game.name %><% unless game.completed? %> · <%= t("tvs.screen.day", day: game.day_number) %><% end %></p>
+      <p class="tv-kicker"><%= game.name %><% if !game.completed? %> · <%= t("tvs.screen.day", day: game.day_number) %><% elsif game.day_number.positive? %> · <%= t("tvs.screen.nights", count: game.day_number) %><% end %></p>
       <h1 class="tv-headline tv-phase tv-phase-<%= game.status %>">
         <% if game.completed? %>
           <%= icon(:trophy) %><%= game.winning_team ? t("tvs.screen.wins", team: game.winning_team_name) : t("tvs.screen.ended_early") %>
@@ -61,10 +61,12 @@
         <% end %>
       </div>
     <% end %>
-    <ul class="tv-roster" data-tv-fit-target="roster">
+    <ul class="tv-roster" id="tv_roster" data-tv-fit-target="roster">
       <% game.players.with_attached_photo.each do |player| %>
         <% shown_alive = game.completed? ? player.alive? : game.publicly_alive?(player) %>
-        <li class="tv-player <%= shown_alive ? "is-alive" : "is-out" %>">
+        <%# An id per tile, so a live update morphs each one in place (its
+            photo too) rather than building the roster again. %>
+        <li class="tv-player <%= shown_alive ? "is-alive" : "is-out" %>" id="<%= dom_id(player, :tv) %>">
           <%= player_avatar(player) %>
           <span class="tv-player-name"><%= player.name %></span>
           <% chips = capture do %>

@@ -31,6 +31,8 @@ class TableFixesTest < ActiveSupport::TestCase
     sam = @players[0]
     vote!(@players[0..3].index_with { sam })
     assert sam.reload.alive?, "4 votes against 4 skips is a tie"
+    event = @game.game_events.where(event_type: "no_elimination").last
+    assert_equal "The vote was a tie. No one was voted out.", event.description, "a tie, not a win for Skip"
   end
 
   test "more votes than Skip puts them out" do

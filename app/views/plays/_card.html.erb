@@ -25,7 +25,14 @@
     </div>
   </div>
 
-  <% if game.setup? %>
+  <% if player.awaiting_approval? %>
+    <%# Took the seat after the game started: no role until the GM says
+        it's really them (PlayersController#approve_claim). %>
+    <div class="empty-state">
+      <%= icon(:lock) %>
+      <p><%= t("plays.card.awaiting_approval") %></p>
+    </div>
+  <% elsif game.setup? %>
     <%# Dealing isn't final until the game starts (the GM can re-deal or swap
         roles by hand), so no role shows until night 1. %>
     <div class="empty-state">

@@ -6,8 +6,15 @@ import { Controller } from "@hotwired/stimulus"
 // 4 players get four huge tiles, 16 get a 6 × 3 grid. It hands the tile
 // size to the stylesheet (--tv-unit), which sizes the avatar and name from
 // it, so tiles grow to fill as well as shrink. Plain custom properties, not
-// container queries: TV browsers are often an old Chromium. Re-fits when the window
-// resizes or the streamed content changes.
+// container queries: TV browsers are often an old Chromium.
+//
+// Live updates morph the screen (User#broadcast_tv), which would strip the
+// fitted layout this sets, since the server never renders it: keepFit
+// spares those attributes. The refit after a change runs straight from the
+// MutationObserver, before the browser paints, so the roster never shows
+// unfitted for a frame.
+const FIT_ATTRIBUTES = ["style", "data-shape"]
+
 export default class extends Controller {
   static targets = ["roster"]
 
@@ -16,15 +23,23 @@ export default class extends Controller {
       cancelAnimationFrame(this.frame)
       this.frame = requestAnimationFrame(() => this.fit())
     }
+    this.keepFit = (event) => {
+      const { target, detail } = event
+      if (target.matches?.("[data-tv-fit-target~=roster]") && FIT_ATTRIBUTES.includes(detail.attributeName)) {
+        event.preventDefault()
+      }
+    }
     window.addEventListener("resize", this.refit)
-    this.observer = new MutationObserver(this.refit)
-    this.observer.observe(this.element, { childList: true, subtree: true })
+    this.element.addEventListener("turbo:before-morph-attribute", this.keepFit)
+    this.observer = new MutationObserver(() => this.fit())
+    this.observer.observe(this.element, { childList: true, subtree: true, characterData: true })
     document.fonts?.ready?.then(this.refit)
     this.fit()
   }
 
   disconnect() {
     window.removeEventListener("resize", this.refit)
+    this.element.removeEventListener("turbo:before-morph-attribute", this.keepFit)
     this.observer.disconnect()
     cancelAnimationFrame(this.frame)
   }

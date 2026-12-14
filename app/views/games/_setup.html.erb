@@ -37,10 +37,15 @@
     <% dealt = players.all?(&:role_key) ? players.group_by(&:role_key).transform_values(&:size) : nil %>
     <% start = dealt || suggested %>
     <% deck = Roles::REGISTRY.keys.flat_map { |key| [ key ] * (start[key] || 0) } %>
+    <%# Drawn as deck_builder_controller.js would draw it, so a live refresh
+        (which morphs this form) never leaves its buttons stuck. %>
+    <% full = deck.size == capacity %>
+    <% fillers = start[Roles::Townsperson.key] || 0 %>
     <p class="form-hint"><%= t(".deck_hint") %></p>
     <%= form_with url: game_role_assignment_path(game),
           data: {
             controller: "deck-builder",
+            action: "turbo:morph@document->deck-builder#render",
             deck_builder_capacity_value: capacity,
             deck_builder_suggested_value: suggested.to_json,
             deck_builder_filler_value: Roles::Townsperson.key,
@@ -72,7 +77,7 @@
               <small><%= game.t("teams.#{role.team}") %></small>
             </span>
             <% if key == Roles::Townsperson.key %>
-              <button type="button" class="btn btn-quiet btn-small deck-fill" disabled
+              <button type="button" class="btn btn-quiet btn-small deck-fill" <%= "disabled" if full %>
                       data-deck-builder-target="fill" data-action="deck-builder#fill">
                 <%= t(".fill_rest") %>
               </button>
@@ -86,7 +91,7 @@
                     aria: { label: role.display_name(game) },
                     data: { deck_builder_target: "count", role_key: key, team: role.team,
                             role_name: role.display_name(game), action: "deck-builder#reflow" } %>
-              <button type="button" class="deck-step" disabled
+              <button type="button" class="deck-step" <%= "disabled" if full && (key == Roles::Townsperson.key || fillers.zero?) %>
                       data-deck-builder-target="plus" data-action="deck-builder#increment"
                       data-deck-builder-key-param="<%= key %>"
                       aria-label="<%= t(".add_role", role: role.display_name(game)) %>">+</button>

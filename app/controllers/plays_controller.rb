@@ -66,12 +66,18 @@ class PlaysController < ApplicationController
     end
 
     player = @game.players.find_by(id: params[:player_id])
-    taken = player && Player.where(id: player.id, claim_digest: nil).update_all(claim_digest: device_digest, updated_at: Time.current)
+    # Once roles are dealt and the game is going, anyone could type the code
+    # and tap someone else's name to read their role: the GM says it's
+    # really them first.
+    pending = !@game.setup?
+    taken = player && Player.where(id: player.id, claim_digest: nil)
+      .update_all(claim_digest: device_digest, claim_pending: pending, updated_at: Time.current)
     if taken == 1
       player.reload
       @game.broadcast_to_gm
       @game.broadcast_tv
-      redirect_to play_path(@game.join_code), notice: t("plays.flash.welcome", name: player.name)
+      notice = pending ? t("plays.flash.ask_gm", name: player.name) : t("plays.flash.welcome", name: player.name)
+      redirect_to play_path(@game.join_code), notice: notice
     else
       redirect_to play_path(@game.join_code), alert: t("plays.flash.seat_taken")
     end
@@ -124,7 +130,7 @@ class PlaysController < ApplicationController
   # "That's not me": give the seat back.
   def leave
     if @me
-      @me.update!(claim_digest: nil)
+      @me.update!(claim_digest: nil, claim_pending: false)
       @game.broadcast_to_gm
     end
     redirect_to play_path(@game.join_code), notice: t("plays.flash.left"), status: :see_other

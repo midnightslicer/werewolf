@@ -43,6 +43,10 @@ phone render and every live broadcast. How it's kept:
 - A phone is a random token in a signed, httponly, permanent cookie
   (`PlaysController`). Claiming a seat stores only its SHA-256
   (`Player#claim_digest`). `plays/_card` renders `@me` and nothing else.
+- A seat claimed after the game has started is `claim_pending`: that phone
+  shows no role until the GM taps "Yes, it's them" on the game page
+  (`PlayersController#approve_claim`), so nobody can type the code and
+  tap someone else's name to read their role.
 - Live updates to a phone are **refreshes only** (`Player#broadcast_card`):
   the phone asks for its own page again, with its own cookie. Never
   broadcast a rendered card or role. The stream name includes the claim

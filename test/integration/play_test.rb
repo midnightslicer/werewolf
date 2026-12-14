@@ -101,6 +101,48 @@ class PlayTest < ActionDispatch::IntegrationTest
     assert_select ".seat-choice", 2
   end
 
+  test "a seat taken after the game starts shows no role until the GM says it's them" do
+    @game.update!(status: :night, day_number: 1)
+    post play_seat_path("WKND"), params: { player_id: @ana.id }
+    follow_redirect!
+    assert_select ".flash-notice", text: /Ask the game master/
+    assert_select ".role-card", 0
+    assert_no_match(/Werewolf|werewolves/, css_select("#player_card").text)
+    assert @ana.reload.awaiting_approval?
+
+    gm = open_session
+    gm.sign_in users(:gm)
+    gm.get game_path(@game)
+    gm.assert_select ".claim-banner", text: /A phone just took Ana's seat/
+    gm.patch claim_game_player_path(@game, @ana)
+    assert_not @ana.reload.awaiting_approval?
+
+    get play_path("WKND")
+    assert_select ".role-card-name", "Werewolf"
+  end
+
+  test "the GM can turn away a phone that took the wrong seat mid-game" do
+    @game.update!(status: :night, day_number: 1)
+    post play_seat_path("WKND"), params: { player_id: @ana.id }
+
+    gm = open_session
+    gm.sign_in users(:gm)
+    gm.delete claim_game_player_path(@game, @ana)
+    assert_not @ana.reload.claimed?
+    assert_not @ana.claim_pending?
+
+    get play_path("WKND")
+    assert_select ".role-card", 0
+    assert_select ".seat-choice", 2
+  end
+
+  test "seats taken while setting up need no OK when the game starts" do
+    post play_seat_path("WKND"), params: { player_id: @ana.id }
+    @game.update!(status: :night, day_number: 1)
+    get play_path("WKND")
+    assert_select ".role-card-name", "Werewolf"
+  end
+
   test "another GM can't free a seat in Grace's game" do
     post play_seat_path("WKND"), params: { player_id: @ana.id }
     other = open_session

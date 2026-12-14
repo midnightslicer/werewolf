@@ -90,7 +90,8 @@ class Game < ApplicationRecord
   # those phones over.
   def seat_players_from!(original)
     original.players.order(:seat_number).each_with_index do |player, index|
-      copy = players.create!(name: player.name, seat_number: index + 1, claim_digest: player.claim_digest)
+      copy = players.create!(name: player.name, seat_number: index + 1, claim_digest: player.claim_digest,
+                               claim_pending: player.claim_pending)
       copy.photo.attach(player.photo.blob) if player.photo_saved?
     end
   end

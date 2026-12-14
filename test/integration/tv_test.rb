@@ -17,6 +17,7 @@ class TvTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".tv-phase-completed", count: 1
     assert_no_match ended, response.body
+    assert_select ".tv-kicker", text: /It lasted #{@game.day_number} night/
   end
 
   test "dawn still shows the moon until the GM starts the day" do

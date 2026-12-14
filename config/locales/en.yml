@@ -384,6 +384,7 @@ en:
       role_set: "%{name} is now %{role}."
       unassigned: without a role
       removed: "Took %{name} off the table."
+      approved: "%{name}'s phone now shows their role."
       unclaimed: "Freed %{name}'s seat. Their phone no longer shows their role; another phone can take the seat."
     seatings:
       saved: Seat order saved.
@@ -501,6 +502,10 @@ en:
       settings: Settings
       code: Code
       join_hint: People join at %{address} with this code.
+      claim_heading: "A phone just took %{name}'s seat"
+      claim_body: "Is it really %{name}'s phone? It shows their role only once you say so."
+      claim_approve: "Yes, it's %{name}"
+      claim_reject: Not them
     setup:
       join_heading: Players join on their phones
       join_body_html: "They go to %{address} and type %{code}. They can tap their name, or add themselves with a photo. It's on the TV too."
@@ -541,6 +546,7 @@ en:
       moved: "%{name} moved to seat %{seat} of %{total}."
       save_failed: Couldn't save that order. Reloading…
       on_phone: On their phone
+      awaiting: Phone waiting for you
       on_phone_hint: Their phone shows their role.
       role_for: "Role for %{name}"
       no_role: No role yet
@@ -592,8 +598,8 @@ en:
       self_tag: themselves
       votes_for: "%{name} votes for"
       tally_out: "%{name} goes out."
-      tally_nobody: Skip has as many votes or more, so no one goes out.
-      tally_tie: It's a tie, so no one goes out.
+      tally_nobody: Skip has the most votes, so no one goes out.
+      tally_tie: "%{names} are tied, so no one goes out."
       tally_empty: Everyone skipped, so no one goes out.
       tally_decree: "By decree, %{name} goes out."
       resolve: Count the votes
@@ -650,7 +656,10 @@ en:
         voting: Voting
       wins: "%{team} won!"
       ended_early: The game ended early
-      out: Out
+      out: Dead
+      nights:
+        one: It lasted 1 night
+        other: "It lasted %{count} nights"
       join_footer_html: "Join at %{address} with the code %{code}"
 
   plays:
@@ -684,7 +693,8 @@ en:
       waiting: Waiting for the game to start
       until_night: Your role shows here when the first night starts.
       alive: Still in the game
-      out: You're out. Keep your role to yourself until the game is over.
+      out: You're dead. Keep your role to yourself until the game is over.
+      awaiting_approval: Waiting for the game master to say this is really you. Your role shows here once they do.
       wins: "Game over: %{team} won!"
       ended: The game ended early.
       show: Show my role
@@ -702,6 +712,7 @@ en:
       no_game: "No game going with the code %{code}. Check the letters on the TV."
       too_many: Too many tries. Wait a minute and try again.
       welcome: "You're in, %{name}."
+      ask_gm: "Ask the game master to let your phone in as %{name}."
       seat_taken: Someone else just took that seat. Pick your name again.
       started: The game has started, so nobody new can join. Ask the game master.
       photo_saved: Photo saved.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_000200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -122,6 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000200) do
     t.string "claim_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "claim_pending", default: false, null: false
     t.index ["game_id", "claim_digest"], name: "index_players_on_game_id_and_claim_digest", unique: true
     t.index ["game_id", "seat_number"], name: "index_players_on_game_id_and_seat_number", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"

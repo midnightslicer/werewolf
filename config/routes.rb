@@ -31,6 +31,7 @@ Rails.application.routes.draw do
   resources :games do
     resources :players, only: %i[create update destroy] do
       delete :claim, on: :member, to: "players#unclaim"
+      patch :claim, on: :member, to: "players#approve_claim"
     end
     resource :seating, only: :update
     resource :role_assignment, only: :create
