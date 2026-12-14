@@ -100,6 +100,19 @@ module ApplicationHelper
     "#{public_host}#{tv_path(user.username)}"
   end
 
+  # The QR code the TV shows while a game is being set up: it opens the
+  # game's join page, code filled in. Drawn as an inline SVG (no script),
+  # dark squares only; the CSS gives it the white box and quiet zone
+  # scanners need, in dark mode too.
+  def join_qr_code(game)
+    base = (AppSettings.app_url.presence || request.base_url).to_s.delete_suffix("/")
+    svg = RQRCode::QRCode.new("#{base}#{play_path(game.join_code)}", level: :m)
+      .as_svg(use_path: true, viewbox: true, offset: 0, color: "000", fill: "fff",
+              svg_attributes: { role: "img", "aria-label": t("tvs.screen.qr_label") })
+      .sub(/\A<\?xml[^>]*>/, "")
+    svg.html_safe # rubocop:disable Rails/OutputSafety -- rqrcode's own markup, from our own URL
+  end
+
   def public_host
     (AppSettings.app_url.presence || (request.base_url if respond_to?(:request) && request)).to_s
       .sub(%r{\Ahttps?://}, "").delete_suffix("/")

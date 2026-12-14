@@ -71,3 +71,7 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# The QR code on the TV while a game is being set up (tvs/_screen): scan it
+# to open that game's join page.
+gem "rqrcode", ">= 3.2"

@@ -64,4 +64,17 @@ class TvTest < ActionDispatch::IntegrationTest
     assert_select ".tv-player .team-chip.team-mafia", text: Roles::REGISTRY.fetch("mafia").display_name(@game)
     assert_select ".tv-player .team-chip.team-town", minimum: 1
   end
+  test "while a game is being set up, the TV shows a QR code for its join page; not once it starts" do
+    setup_game = users(:gm).games.create!(name: "Tonight", flavor: "werewolf")
+    get "/watch/grace"
+    assert_select ".tv-qr svg[role=img]", count: 1
+
+    qr = RQRCode::QRCode.new("http://www.example.com/play/#{setup_game.join_code}", level: :m)
+    drawn = css_select(".tv-qr svg path").first["d"]
+    assert_equal qr.as_svg(use_path: true, viewbox: true, offset: 0)[/ d="([^"]+)"/, 1], drawn, "it encodes this game's join page"
+
+    setup_game.update!(status: :night, day_number: 1)
+    get "/watch/grace"
+    assert_select ".tv-qr", count: 0
+  end
 end

@@ -15,12 +15,18 @@
       <p class="tv-kicker"><%= game.name %></p>
       <h1 class="tv-headline"><%= t("tvs.screen.join_heading") %></h1>
     </header>
-    <div class="tv-join">
-      <p class="tv-join-step"><%= t("tvs.screen.join_go") %> <strong class="tv-address"><%= play_address %></strong></p>
-      <p class="tv-join-step"><%= t("tvs.screen.join_type") %></p>
-      <p class="tv-code" aria-label="<%= t("tvs.screen.code_label", code: game.join_code.chars.join(" ")) %>">
-        <% game.join_code.each_char do |letter| %><span><%= letter %></span><% end %>
-      </p>
+    <div class="tv-join-row">
+      <div class="tv-join">
+        <p class="tv-join-step"><%= t("tvs.screen.join_go") %> <strong class="tv-address"><%= play_address %></strong></p>
+        <p class="tv-join-step"><%= t("tvs.screen.join_type") %></p>
+        <p class="tv-code" aria-label="<%= t("tvs.screen.code_label", code: game.join_code.chars.join(" ")) %>">
+          <% game.join_code.each_char do |letter| %><span><%= letter %></span><% end %>
+        </p>
+      </div>
+      <figure class="tv-qr">
+        <%= join_qr_code(game) %>
+        <figcaption><%= t("tvs.screen.qr_caption") %></figcaption>
+      </figure>
     </div>
     <% if game.players.any? %>
       <p class="tv-count"><%= t("tvs.screen.at_the_table", count: game.players.size) %></p>

@@ -630,6 +630,8 @@ es:
       join_heading: Únete desde tu teléfono
       join_go: Ve a
       join_type: y escribe
+      qr_label: "Código QR: abre la página para unirse a esta partida"
+      qr_caption: "O escanéalo para unirte"
       code_label: "Código: %{code}"
       at_the_table:
         one: 1 en la mesa

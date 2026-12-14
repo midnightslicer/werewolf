@@ -636,6 +636,8 @@ en:
       join_heading: Join on your phone
       join_go: Go to
       join_type: and type
+      qr_label: "QR code: opens this game's join page"
+      qr_caption: "Or scan to join"
       code_label: "Code: %{code}"
       at_the_table:
         one: 1 at the table

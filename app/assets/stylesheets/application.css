@@ -1141,7 +1141,9 @@ input[type="file"]::file-selector-button:active { transform: scale(0.96); }
 
 a.nav-brand { color: var(--text); text-decoration: none; }
 
-.btn-block { width: 100%; }
+/* A full-width button wraps its text rather than run off a narrow phone
+   (the sign-in page's passkey hint did, at 360px). */
+.btn-block { width: 100%; white-space: normal; }
 
 .empty-hint {
   display: flex;
@@ -1962,6 +1964,15 @@ form[aria-busy="true"] .btn {
 .tv-headline { margin: 0; font-size: clamp(2rem, min(5.5vw, 9vh), 6rem); line-height: 1.05; display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
 .tv-headline .icon { width: 0.9em; height: 0.9em; color: var(--accent); }
 .tv-phase-night .icon, .tv-phase-dawn .icon { animation: twinkle 4s ease-in-out infinite; }
+/* The join block and, beside it, a QR code to scan instead (setup only). */
+.tv-join-row { display: flex; align-items: center; justify-content: center; gap: clamp(1rem, 4vw, 4rem); }
+.tv-qr { margin: 0; display: grid; justify-items: center; gap: 0.4em; font-size: clamp(1rem, min(2vw, 3vh), 2rem); color: var(--text-muted); }
+.tv-qr svg {
+  display: block; width: clamp(7rem, min(20vw, 30vh), 22rem); height: auto;
+  padding: clamp(0.5rem, 1.6vmin, 1.25rem); background: #fff; border-radius: var(--radius, 0.75rem); box-shadow: var(--shadow);
+}
+.tv-qr figcaption { margin: 0; }
+@media (max-aspect-ratio: 1/1) { .tv-join-row { flex-direction: column; } }
 .tv-join { display: grid; gap: 0.25em; font-size: clamp(1.25rem, min(3vw, 4.5vh), 3.25rem); }
 .tv-join-step { margin: 0; }
 .tv-address { color: var(--accent); overflow-wrap: anywhere; }
